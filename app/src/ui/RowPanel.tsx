@@ -13,11 +13,11 @@ export function RowPanel({
   onClose,
 }: {
   selected: { table: Table; row: Row } | undefined;
-  /** Replaces the read-only note, or with `heading` the empty text. */
+  /** Shown below the row fields, or with `heading` without a selected row. */
   editor?: ReactNode;
   /** Header of an editor shown without a selected row. */
   heading?: { label: string; title: ReactNode; section: Table["section"] };
-  /** Shows the top-right close button while the panel has content. */
+  /** Shows the top-right close button. */
   onClose?: () => void;
 }) {
   const { t } = useTranslation();
@@ -45,6 +45,7 @@ export function RowPanel({
       {close}
     </div>
   );
+  if (!selected && !(editor && heading)) return null;
   return (
     <div className="min-h-[112px] rounded-sm border border-border bg-card p-3 text-card-foreground">
       {selected ? (
@@ -76,23 +77,13 @@ export function RowPanel({
               );
             })}
           </div>
-          {editor ? (
-            <div className="mt-3">{editor}</div>
-          ) : (
-            <p className="mt-2 text-faint-foreground">
-              {t("rowPanel.readOnly")}
-            </p>
-          )}
-        </>
-      ) : editor && heading ? (
-        <>
-          {header(heading)}
-          {editor}
+          {editor && <div className="mt-3">{editor}</div>}
         </>
       ) : (
-        <p className="pt-8 text-center text-faint-foreground">
-          {t("rowPanel.empty")}
-        </p>
+        <>
+          {header(heading!)}
+          {editor}
+        </>
       )}
     </div>
   );

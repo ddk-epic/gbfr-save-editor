@@ -41,7 +41,7 @@ export function PageTop({
         <h1 className="text-lg text-strong-foreground">{title}</h1>
         {actions && <div className="ml-auto flex gap-4">{actions}</div>}
       </div>
-      {children && <div className="pt-3">{children}</div>}
+      {children && <div className="pt-3 empty:hidden">{children}</div>}
     </div>
   );
 }

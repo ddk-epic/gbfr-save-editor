@@ -109,9 +109,7 @@
   },
   "rowPanel": {
     "row": "Row",
-    "new": "New",
-    "readOnly": "Read-only until editing ships.",
-    "empty": "No row selected. Click a row below to see it here."
+    "new": "New"
   },
   "validation": {
     "rejectChecks": "Reject checks",
