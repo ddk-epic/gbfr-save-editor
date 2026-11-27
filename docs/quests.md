@@ -300,6 +300,27 @@ Family 7, script quests with no story or quest counter entry, cleared by `ClearQ
 - 7102 can be false on a menu in use.
 - 7103 goes from 0 to `menu_unlock.Unk6` some time after the row's condition is met, not at the moment: `BlacksmithWeaponLimit` and `BlacksmithWeaponCraft` after their `menu_unlock.QuestID` clears, `BlacksmithGemBuildup` after 2708 bit 1 sets.
 
+## Town treasure
+
+The towns place a random set of treasure chests, kept across loads until a quest end draws them again. The units sit in one object, `[exe+0x7BAAB68]`, registered in `FUN_1400915a0`. Picking up no chest still fills the lists: a chest is listed as it is placed.
+
+| Attribute | Name                           | Type        | Holds                                                             |
+| --------- | ------------------------------ | ----------- | ----------------------------------------------------------------- |
+| 2901      | `TREASURE_OPENED`              | `uint[512]` | Hash of each fixed chest opened, the empty hash on an unused slot |
+| 2902      | `TOWN_TREASURE_OPENED`         | `ulong[64]` | Placement id of each town chest opened, 0 on an unused slot       |
+| 2903      | `FOLCA_TREASURE_PLACED_1`      | `ulong[]`   | Placement ids of the chests placed in Folca, variant 1            |
+| 2904      | `FOLCA_TREASURE_PLACED_0`      | `ulong[]`   | As 2903, variant 0                                                |
+| 2905      | `SEEDHOLLOW_TREASURE_PLACED_1` | `ulong[]`   | Placement ids of the chests placed in Seedhollow, variant 1       |
+| 2906      | `SEEDHOLLOW_TREASURE_PLACED_0` | `ulong[]`   | As 2905, variant 0                                                |
+| 2907      | `TOWN_TREASURE_COUNTDOWN`      | `int`       | Quests left until every town chest is drawn again, 999 when idle  |
+
+- `stage::placement::TreasureSet` (`FUN_143a87bf0`) picks the list by 2502: `0xC00` is Folca, any `0xDxx` Seedhollow. The variant is 0 or 1, read from the stage placement; other values place no listed chest. With the list filled, only the type `0x310` placements it names are placed. Each chest placed joins the list (`FUN_1405ecc60`) unless already in it.
+- Opening a town chest (`FUN_14324f870`) writes its placement id to the first free slot of 2902. Any other chest writes its hash to 2901.
+- `FUN_141f73fc0(reason)` draws the chests again. Reason 1 takes the ids in 2903 and 2904 out of 2902 and empties both lists, reason 2 does the same for 2905 and 2906, and reason 3 empties all four and every 2902 slot. Each reason sets 2907 to 999.
+- At each quest end (`FUN_140635d20`) a quest whose table record holds a reason at `+0x4ec` passes it on, as at the story quest clears that empty 2903 and 2904. Any other fate or quest counter quest takes 2907 down by 1, unless it is 999, and passes reason 3 at 0.
+- `FUN_1405ea6b0` sets every 2901 slot to the empty hash and passes reason 3. Its caller has not been traced.
+- 2907 has gone to 5 as the lists fill. The code setting it has not been found.
+
 ## Open
 
 - 2551 is 2 only on a repeat quest, likely a clear count.
@@ -314,7 +335,5 @@ Family 7, script quests with no story or quest counter entry, cleared by `ClearQ
 - 2595 and 2596 gain an entry when a chapter group's last chapter joins 2590, not on every chapter. 2596 takes 0, and 1 on group 11, which closes with key 222, though a save can also hold 0 there. No code reading it has been found. 2506 stays 222 as key 222 joins 2590.
 - 2502 moves in the record writes of `00407317`, `0xC00` to `0xD00`, and `00407318`, back to `0xC00` and to `0xD00` again 31 s later. 2606, an `int`, took the new town 28 s after that move, as 2636, an `int`, went 0 to 2 and back to 0 within 4 s. Each is one case, and neither has a meaning assigned.
 - 2605, a `uint[2]`, copies 7601 index 130 into index 1 at a record write, a story quest's or a quest counter quest's. It stays when 7601 has not moved, even with 2504 drawn. Index 0 stays 0.
-- 2907 goes down by 1 at each quest end, and to 999 from 1 or at a story quest clear, as 2903 and 2904 empty. It takes 5 as they fill.
-- 2903 and 2904, `ulong` lists, go from four values each to empty at a story quest clear, and from empty to four values each one poll before the record change that ends a run of quests, and one poll before that of `00108001`, which ends no run. 2905 and 2906, the same type, go from empty to four and six values one poll before the record change of `00104f00`, and back to empty one poll before that of `00104002`. They fill again, with other values, one poll before the record change of `00106001` and `00106002`, and empty one poll before that of `00107001`. None has a meaning assigned.
 - 2600, 128 bools, holds the UI features unlocked, by `UnlockUIAction.feature_` (`FUN_1432124f0`). A new save holds 8 and 9. `00101000` sets 7, `00101001` sets 8, and `00109001` sets 0-6, in the story quests through `0010A031`. `FUN_14420b280` and `FUN_14268d5e0` read 0 for the menu shortcuts, `FacilityFastTravelOpenDialog` reads 1, 2 and 3 for its destinations, `FUN_1403f3b90` reads 7, and `EtQuestCounter` reads 9. Offset 10 up from each holds `SetUITemporaryLockAction`'s temporary lock, in memory.
 - 2509, a `float[4]`, reads as a position and rotation. It takes values at a story quest's clear and at checkpoints in the next quest, goes to 0 at that quest's clear, and has held `0 0 0 1` after a clear. No meaning is assigned.

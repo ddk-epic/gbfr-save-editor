@@ -49,7 +49,7 @@ Slots 1, 2 and 9 are one-instruction bodies (`mov eax, imm32`, `xor eax, eax`, `
 
 `SaveDataUnitVariable<T>` holds a variable number of `T`: its `+0x10` points at an `std::vector<T>` (begin, end, capacity) in the owning object, and `+0x18` is the shadow vector. Instantiations: `int`, `unsigned int` and `unsigned __int64`. Slots 1 and 9 match `SaveDataUnit`; slot 2 returns the vector's size, `mov rcx, [rcx+0x10]; mov rax, [rcx+8]; sub rax, [rcx]; sar rax, n; ret` with `n` the log2 of the element size.
 
-`FUN_140607e80` registers 2505 (`unsigned int`), 2531 and 2590 to 2596 except 2593 (`int`); `FUN_1426be050` registers 2613 (`unsigned int`), 2614 and 2632 (`int`) and 2637 (`unsigned __int64`). 2593 and 2903 to 2906 are also `SaveDataUnitVariable`, registered elsewhere.
+`FUN_140607e80` registers 2505 (`unsigned int`), 2531 and 2590 to 2596 except 2593 (`int`); `FUN_1426be050` registers 2613 (`unsigned int`), 2614 and 2632 (`int`) and 2637 (`unsigned __int64`). `FUN_1400915a0` registers 2903 to 2906 (`unsigned __int64`), beside 2901, 2902 and 2907, the town treasure units of [`quests.md`](quests.md#town-treasure). 2593 is also a `SaveDataUnitVariable`, registered elsewhere.
 
 ## Registration
 
