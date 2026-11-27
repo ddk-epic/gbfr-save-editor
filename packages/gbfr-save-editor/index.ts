@@ -28,7 +28,7 @@ export type {
   ValidationIssue,
 } from "@gbfr/save";
 export { SAVE_MODULES, validateSave, type ValidateOptions } from "@gbfr/save";
-export { hashId } from "@gbfr/core";
+export { hashId, parseSteamId } from "@gbfr/core";
 export { keyOf, keyTable, type KeyTable } from "@gbfr/core";
 
 export { readInventory, type Inventory } from "@gbfr/save";

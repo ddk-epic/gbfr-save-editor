@@ -1,5 +1,5 @@
 import type { Save } from "gbfr-save-editor";
-import type { Draft } from "gbfr-save-editor/edit";
+import { editSteamId, type Draft } from "gbfr-save-editor/edit";
 import type { SaveView } from "../view";
 import { startAt } from "./navigation";
 import {
@@ -61,6 +61,16 @@ export function edit(
   editError.set(undefined);
   loaded.set(next);
   select(selectAfter?.(next.view));
+}
+
+/** Sets the Steam ID in the header and the own card. */
+export function changeSteamId(id: bigint) {
+  const session = loaded.get()?.session;
+  if (!session || session.save.header.steamId === id) return;
+  edit((draft) => {
+    editSteamId(draft, id);
+    session.setSteamId(id);
+  });
 }
 
 export function download() {

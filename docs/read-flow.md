@@ -85,7 +85,7 @@ at.replace(SIGIL_FLAGS, { locked: true }); // every other bit becomes 0
 session.commit(pending);
 ```
 
-`commit` changes the units only. `export` encodes SlotData again with `encodeSaveDataBinary`, which lays the units out as the game's builder does (see [`live-save.md`](live-save.md#slot-data-write)), so an unedited save exports byte for byte. The checksums and footer follow the new FlatBuffer, zeros fill the rest of the SlotData space, and the header takes the new size. The checksum `SAVE_HASHSEED` selects is recomputed; the other nine keep their values. `pnpm check:save` re-encodes each FlatBuffer of a save and rejects one that differs.
+`commit` changes the units only. `export` encodes SlotData again with `encodeSaveDataBinary`, which lays the units out as the game's builder does (see [`live-save.md`](live-save.md#slot-data-write)), so an unedited save exports byte for byte. The checksums and footer follow the new FlatBuffer, zeros fill the rest of the SlotData space, and the header takes the new size and Steam ID. The checksum `SAVE_HASHSEED` selects is recomputed; the other nine keep their values. `pnpm check:save` re-encodes each FlatBuffer of a save and rejects one that differs.
 
 `keyAttribute` resolves a hash to its archive key. `keyOf` in `packages/core/keys.ts` does the lookup and takes the table as a parameter, so it holds no table of its own. It returns undefined for the hash of an empty string, which marks an empty slot. A hash missing from the table comes back as `#` plus 8 hex digits.
 

@@ -6,6 +6,7 @@ export const HEADER_SIZE = 0x34;
 export const CHECKSUM_COUNT = 10;
 /** Checksum offset u64, checksum byte count u64, u32 always 1. */
 export const FOOTER_SIZE = 0x14;
+export const STEAM_ID_AT = 0x04;
 export const SLOT_DATA_SIZE_AT = 0x2c;
 /** Bytes, `FUN_140a17880`. */
 export const SLOT_DATA_CAPACITY = 0x157d000;
@@ -35,7 +36,7 @@ export function readHeader(reader: ByteReader): SaveHeader {
   reader.check(0, HEADER_SIZE, "header");
   return {
     mainVersion: reader.u32(0x00),
-    steamId: reader.u64(0x04),
+    steamId: reader.u64(STEAM_ID_AT),
     subVersion: reader.u32(0x10),
     systemDataOffset: reader.u64Number(0x14, "SystemData offset"),
     slotDataOffset: reader.u64Number(0x1c, "SlotData offset"),

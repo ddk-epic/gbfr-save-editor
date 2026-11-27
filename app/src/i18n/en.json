@@ -33,7 +33,10 @@
     "news": "What's new"
   },
   "export": {
-    "description": "Downloads the edited save as {{fileName}}. Put it in place of the original to load it in game.",
+    "description": "Downloads the save as {{fileName}}. Put it in place of the original to load it in game.",
+    "steamId": "Steam ID",
+    "steamIdHint": "The 17-digit ID of the account that will load the save.",
+    "steamIdInvalid": "Not a Steam ID: 17 digits starting 7656119.",
     "download": "Download"
   },
   "stats": {

@@ -16,6 +16,7 @@ export interface LoadedSave {
   /** What validation found in the save, rejects first. */
   issues: SaveIssue[];
   edited: boolean;
+  loadedSteamId: bigint;
 }
 
 /** A rejected save's issue, or `unexpected` for anything other than a format error. */
@@ -59,6 +60,7 @@ export async function loadSave(file: File): Promise<LoadResult> {
         view: buildView(session.save),
         issues: validate(session),
         edited: false,
+        loadedSteamId: session.save.header.steamId,
       },
     };
   } catch (error) {

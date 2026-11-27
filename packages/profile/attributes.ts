@@ -7,6 +7,7 @@ export const PROFILE_FIRST = 10600;
 export const RECENT_PLAYER_FIRST = 10900;
 export const RECENT_PLAYER_COUNT = 50;
 
+export const PLAYER_STEAM_ID = Attribute.ulong(4501);
 export const PLAYER_LAST_SEEN = Attribute.long(4503);
 export const PLAYER_NAME = Attribute.text(4506, "byte");
 export const PLAYER_ID = Attribute.text(4510, "byte");

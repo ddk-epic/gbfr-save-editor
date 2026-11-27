@@ -19,6 +19,7 @@ export { removeWrightstone } from "@gbfr/weapon/edit";
 export { equipWeapon } from "@gbfr/equipment/edit";
 export { removeOverMasteries } from "@gbfr/over-mastery/edit";
 export { maxCharacterLevel } from "@gbfr/character/edit";
+export { editSteamId } from "@gbfr/profile/edit";
 export { maxMasteryPoints, maxRupies } from "@gbfr/user/edit";
 export { maxTreasures } from "@gbfr/item/edit";
 export { addSigil, editSigil } from "@gbfr/sigil/edit";

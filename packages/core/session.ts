@@ -4,6 +4,7 @@ import {
   FOOTER_SIZE,
   SLOT_DATA_CAPACITY,
   SLOT_DATA_SIZE_AT,
+  STEAM_ID_AT,
 } from "./container";
 import type { Draft } from "./draft";
 import { readSave, type Save } from "./read-save";
@@ -42,6 +43,11 @@ export class SaveSession {
     return changes.length > 0;
   }
 
+  /** Sets the header's Steam ID. */
+  setSteamId(id: bigint) {
+    this.save.header.steamId = id;
+  }
+
   /** The save file with SlotData encoded again and the selected checksum recomputed. */
   export(): Uint8Array<ArrayBuffer> {
     const { header, slotData, checksums } = this.save;
@@ -72,6 +78,7 @@ export class SaveSession {
     view.setBigUint64(tail + 8, BigInt(CHECKSUM_COUNT * 8), true);
     view.setUint32(tail + 16, 1, true);
     view.setBigUint64(SLOT_DATA_SIZE_AT, BigInt(size), true);
+    view.setBigUint64(STEAM_ID_AT, header.steamId, true);
     return file;
   }
 }

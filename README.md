@@ -123,7 +123,7 @@ A save editor for Granblue Fantasy: Relink. Still work in progress and planned w
 - [x] In-place patching with checksum recompute
 - [x] Export under the uploaded name
 - [ ] Undo and reset
-- [ ] Steam ID entry on export
+- [x] Steam ID entry on export
 - [ ] Export gated on legality
 
 ### Progression

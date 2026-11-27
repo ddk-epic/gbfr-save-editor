@@ -9,6 +9,7 @@ export * from "./module";
 export * from "./read-save";
 export * from "./save-data-binary";
 export * from "./save-entity";
+export * from "./steam-id";
 export * from "./unit-store";
 export * from "./units";
 export * from "./validate-container";
