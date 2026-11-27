@@ -12,9 +12,8 @@ const FLAGS = Attribute.flags(2900, { A: 1, B: 2, C: 4 });
 const NAME = Attribute.text(2901, "byte");
 const SEED = 23;
 
-/** A save file with room after the slot data. */
-const roomyFile = () => {
-  const bytes = fixtureFile({
+const file = () =>
+  fixtureFile({
     0: [[SAVE_HASHSEED, SEED]],
     30000: [
       [LEVEL, 11],
@@ -32,12 +31,8 @@ const roomyFile = () => {
     ],
     5: [[EMPTY, []]],
   });
-  const roomy = new Uint8Array(bytes.length + 4096);
-  roomy.set(bytes);
-  return roomy;
-};
 
-const open = () => SaveSession.open(roomyFile());
+const open = () => SaveSession.open(file());
 const unitsOf = (session: SaveSession) => session.save.slotData.units;
 
 describe("Draft reads", () => {
@@ -125,7 +120,7 @@ describe("Draft writes", () => {
 });
 
 describe("SaveSession.commit", () => {
-  it("writes same-length values in place", () => {
+  it("writes same-length values at the same SlotData size", () => {
     const session = open();
     const sizeBefore = session.save.header.slotDataSize;
     const d = draft(unitsOf(session));
@@ -133,13 +128,14 @@ describe("SaveSession.commit", () => {
     d.of(30000).set(LIST, [7, 8, 9]);
 
     expect(session.commit(d)).toBe(true);
+    session.export();
     expect(session.save.header.slotDataSize).toBe(sizeBefore);
     const read = SaveSession.open(session.export()).save.slotData.units;
     expect(read.of(30000).get(LEVEL)).toBe(50);
     expect(read.of(30000).get(LIST)).toEqual([7, 8, 9]);
   });
 
-  it("routes longer, shorter and valueless units to the list write", () => {
+  it("writes longer, shorter and valueless lists", () => {
     const session = open();
     const d = draft(unitsOf(session));
     d.of(30000).set(LIST, [1, 2, 3, 4, 5]);
@@ -169,20 +165,13 @@ describe("SaveSession.commit", () => {
     expect(session.commit(draft(unitsOf(session)))).toBe(false);
   });
 
-  it("restores the bytes and the save after a failed commit", () => {
+  it("refuses to export SlotData past the space the file gives it", () => {
     const session = open();
-    const before = session.export();
     const d = draft(unitsOf(session));
-    d.of(30000).set(LIST, [1, 2, 3, 4]);
-    d.of(30000).set(LEVEL, 50);
-    d.of(5).set(EMPTY, Array(10000).fill(1));
+    d.of(5).set(EMPTY, Array(0x10000).fill(1));
+    session.commit(d);
 
-    expect(() => session.commit(d)).toThrow(/does not fit/);
-    expect(session.export()).toEqual(before);
-    const units = unitsOf(session);
-    expect(units.of(30000).get(LIST)).toEqual([1, 2, 3]);
-    expect(units.of(30000).get(LEVEL)).toBe(11);
-    expect(units.of(5).get(EMPTY)).toEqual([]);
+    expect(() => session.export()).toThrow(/exceeds/);
   });
 
   it("throws on a unit the save does not hold, leaving the save as it was", () => {

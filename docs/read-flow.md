@@ -23,7 +23,7 @@ Every offset and size gets checked against the file. A section out of bounds or 
 
 `bool`, `byte`, `ubyte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `float`
 
-Each vector entry is a unit table with an attribute, an entity and a value vector of that type. The decoder returns them as a flat list, each with `valuesAt`, the position of its first value in the FlatBuffer, where an edit overwrites them.
+Each vector entry is a unit table with an attribute, an entity and a value vector of that type. The decoder returns them as a flat list.
 
 ```ts
 { valueType: "uint", attribute: 7902, entity: 3, values: [3] }
@@ -74,7 +74,7 @@ at.get(SIGIL_LEVEL); // number
 at.get(SIGIL_FLAGS); // { locked: boolean, seen: boolean }
 ```
 
-An attribute also writes. `draft(units)` from `@gbfr/core/draft` returns a `Draft` that holds writes until `SaveSession.commit` applies them, all or none. `draft.of(entity).set(attribute, value)` stores the values, and reads through the draft return them. Flags merge into the unit's current bits and keep the bits with no name. `replace` ignores the current bits and starts from 0. A list set to a longer length moves to the end of the slot data.
+An attribute also writes. `draft(units)` from `@gbfr/core/draft` returns a `Draft` that holds writes until `SaveSession.commit` applies them, all or none. `draft.of(entity).set(attribute, value)` stores the values, and reads through the draft return them. Flags merge into the unit's current bits and keep the bits with no name. `replace` ignores the current bits and starts from 0. A list takes any length.
 
 ```ts
 const pending = draft(session.save.slotData.units);
@@ -84,6 +84,8 @@ at.set(SIGIL_FLAGS, { seen: true }); // other bits stay
 at.replace(SIGIL_FLAGS, { locked: true }); // every other bit becomes 0
 session.commit(pending);
 ```
+
+`commit` changes the units only. `export` encodes SlotData again with `encodeSaveDataBinary`, which lays the units out as the game's builder does (see [`live-save.md`](live-save.md#slot-data-write)), so an unedited save exports byte for byte. The checksums and footer follow the new FlatBuffer, zeros fill the rest of the SlotData space, and the header takes the new size. The checksum `SAVE_HASHSEED` selects is recomputed; the other nine keep their values. `pnpm check:save` re-encodes each FlatBuffer of a save and rejects one that differs.
 
 `keyAttribute` resolves a hash to its archive key. `keyOf` in `packages/core/keys.ts` does the lookup and takes the table as a parameter, so it holds no table of its own. It returns undefined for the hash of an empty string, which marks an empty slot. A hash missing from the table comes back as `#` plus 8 hex digits.
 

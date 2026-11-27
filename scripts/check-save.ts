@@ -1,6 +1,5 @@
-// Reads and validates save files, printing what it finds per file.
 // Usage: pnpm check:save [files...], every tmp/SaveData*.dat by default.
-// Unresolved keys still surface as console warnings while reading.
+// Reads, validates and re-encodes save files, printing the issues per file.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,6 +8,19 @@ import {
   readSave,
   validateSave,
 } from "../packages/gbfr-save-editor/index";
+import { readContainer } from "../packages/core/container";
+import {
+  decodeSaveDataBinary,
+  encodeSaveDataBinary,
+} from "../packages/core/save-data-binary";
+
+/** First byte where re-encoding a FlatBuffer departs from it, or -1. */
+function reencodeDiff(flatBuffer: Uint8Array): number {
+  const encoded = encodeSaveDataBinary(decodeSaveDataBinary(flatBuffer));
+  const length = Math.max(encoded.length, flatBuffer.length);
+  for (let i = 0; i < length; i++) if (encoded[i] !== flatBuffer[i]) return i;
+  return -1;
+}
 
 const files = process.argv.slice(2);
 if (files.length === 0)
@@ -24,12 +36,27 @@ const summarize = ({ code, ...params }: { code: string }) =>
 
 let rejected = false;
 for (const file of files) {
-  let issues;
+  let issues: { severity: string; code: string }[];
   try {
-    issues = validateSave(readSave(readFileSync(file)));
+    const bytes = readFileSync(file);
+    issues = validateSave(readSave(bytes));
+    const { systemData, slotData } = readContainer(bytes);
+    for (const [what, flatBuffer] of [
+      ["SystemData", systemData],
+      ["SlotData", slotData],
+    ] as const) {
+      const at = reencodeDiff(flatBuffer);
+      if (at >= 0)
+        issues.push({
+          severity: "reject",
+          code: "reencodeDiffers",
+          what,
+          at: `0x${at.toString(16)}`,
+        } as { severity: string; code: string });
+    }
   } catch (error) {
     if (!(error instanceof SaveFormatError)) throw error;
-    issues = [{ severity: "reject" as const, ...error.issue }];
+    issues = [{ severity: "reject", ...error.issue }];
   }
   rejected ||= issues.some((issue) => issue.severity === "reject");
   console.log(`${file}: ${issues.length ? `${issues.length} issues` : "ok"}`);

@@ -4,14 +4,7 @@ The patch that takes a new save through the prologue and Chapter 1 to the start 
 
 ## Chapter lists
 
-A new save holds 2590, 2591, 2592, 2594, 2595 and 2596 as unit tables with no value vector, and no unit for 2593. A list therefore cannot be written in place. A patch writes as follows:
-
-1. Each list gets a new vtable, unit table and value vector after the end of the SlotData FlatBuffer.
-2. The list's entry in the root `int` table is repointed at the new unit table, keeping its position in the table.
-3. The checksums and footer move to the new end of the FlatBuffer.
-4. The header's SlotData size and the footer's checksum offset take the new positions, and the slot checksum is recomputed.
-
-The game accepts the result and lays the units out again at its next save.
+A new save holds 2590, 2591, 2592, 2594, 2595 and 2596 as unit tables with no value vector, and no unit for 2593. The patch gives each list its values, and the export encodes SlotData again as the game's own save does.
 
 ## Start of Chapter 2
 

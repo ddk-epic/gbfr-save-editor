@@ -1,5 +1,6 @@
 import { ByteReader } from "./bytes";
 import { SaveFormatError } from "./errors";
+import { FlatBufferBuilder, type Element } from "./flatbuffer-builder";
 
 /** Root table vectors in schema order, after VersionMaybe. */
 export const VALUE_TYPES = [
@@ -42,10 +43,6 @@ export type SaveUnit = {
     attribute: UnitAttribute;
     entity: UnitEntity;
     values: ValueOf[T][];
-    /** Position of the first value in its FlatBuffer, absent on units built in memory. */
-    valuesAt?: number;
-    /** Position of the offset to this unit in its root vector, absent on units built in memory. */
-    tableEntryAt?: number;
   };
 }[ValueType];
 
@@ -53,14 +50,12 @@ export interface SaveDataBinary {
   /** VersionMaybe, absent in SystemData. */
   version: number | undefined;
   /** Units in file order, table by table. */
-  units: SaveUnit[];
+  units: readonly SaveUnit[];
 }
 
 export const ELEMENTS: {
-  [T in ValueType]: {
-    size: number;
+  [T in ValueType]: Element<ValueOf[T]> & {
     read: (reader: ByteReader, at: number) => ValueOf[T];
-    write: (view: DataView, at: number, value: ValueOf[T]) => void;
   };
 } = {
   bool: {
@@ -157,17 +152,16 @@ function vectorAt(
 
 function readUnit<T extends ValueType>(
   reader: ByteReader,
-  tableEntryAt: number,
+  entryAt: number,
   valueType: T,
 ): SaveUnit {
-  const table = deref(reader, tableEntryAt);
+  const table = deref(reader, entryAt);
   const attributeAt = fieldAt(reader, table, UNIT_ATTRIBUTE);
   const entityAt = fieldAt(reader, table, UNIT_ENTITY);
   const valuesField = fieldAt(reader, table, UNIT_VALUES);
   const element = ELEMENTS[valueType];
 
   const values: ValueOf[T][] = [];
-  let first: number | undefined;
   if (valuesField !== undefined) {
     const { start, length } = vectorAt(
       reader,
@@ -175,7 +169,6 @@ function readUnit<T extends ValueType>(
       element.size,
       `${valueType} ValueData`,
     );
-    first = start;
     for (let i = 0; i < length; i++) {
       values.push(element.read(reader, start + i * element.size));
     }
@@ -186,8 +179,6 @@ function readUnit<T extends ValueType>(
     attribute: attributeAt === undefined ? 0 : reader.u32(attributeAt),
     entity: entityAt === undefined ? 0 : reader.u32(entityAt),
     values,
-    valuesAt: first,
-    tableEntryAt,
   } as SaveUnit;
 }
 
@@ -219,4 +210,41 @@ export function decodeSaveDataBinary(bytes: Uint8Array): SaveDataBinary {
     version: versionAt === undefined ? undefined : reader.u32(versionAt),
     units,
   };
+}
+
+const byKey = (a: SaveUnit, b: SaveUnit) =>
+  a.attribute - b.attribute || a.entity - b.entity;
+
+/** The game's FlatBuffer for the units, each vector sorted by attribute, then entity. */
+export function encodeSaveDataBinary({
+  version,
+  units,
+}: SaveDataBinary): Uint8Array {
+  const builder = new FlatBufferBuilder();
+  const vectors = VALUE_TYPES.map((valueType) => {
+    const ofType = units
+      .filter((unit) => unit.valueType === valueType)
+      .sort(byKey);
+    if (ofType.length === 0) return 0;
+    const element = ELEMENTS[valueType] as Element<unknown>;
+    return builder.offsets(
+      ofType.map((unit) => {
+        const values =
+          unit.values.length === 0
+            ? 0
+            : builder.vector(element, unit.values as unknown[]);
+        const start = builder.startTable();
+        builder.addOffset(UNIT_VALUES, values);
+        builder.addU32(UNIT_ENTITY, unit.entity);
+        builder.addU32(UNIT_ATTRIBUTE, unit.attribute);
+        return builder.endTable(start);
+      }),
+    );
+  });
+
+  const root = builder.startTable();
+  for (let i = vectors.length - 1; i >= 0; i--)
+    builder.addOffset(ROOT_FIRST_TABLE + i, vectors[i]!);
+  builder.addU32(ROOT_VERSION, version ?? 0);
+  return builder.finish(builder.endTable(root));
 }

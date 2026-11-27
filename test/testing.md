@@ -28,20 +28,20 @@ const units = unitStore({
 - `unitStore(entities)` gives a `UnitStore`, the seam every reader takes.
 - `fixtureSave({ slotData })` wraps one in a `Save` with a valid header and checksums, for `validateSave`. `header` overrides single header fields.
 - `sampleUnits()` holds one character, one item and one sigil, for anything reading across domains.
-- `fixtureFile(entities)` gives the bytes of a whole save file around the units, for `readSave` and `SaveSession`. It computes the checksum `SAVE_HASHSEED` selects when the units hold one. `encodeSaveDataBinary(units)` gives the FlatBuffer alone. Its layout differs from the game's, and the decoder reads it back as the same units.
+- `fixtureFile(entities)` gives the bytes of a whole save file around the units, for `readSave` and `SaveSession`. Its FlatBuffers come from `encodeSaveDataBinary`, in the game's layout, and the file ends 64 KiB past SlotData instead of at the game's 0x1600000 bytes. It computes the checksum `SAVE_HASHSEED` selects when the units hold one.
 
 `hashId(key)` stores a key the way the save does. The key has to come from the table the attribute reads against, or the reader warns and keeps the hash: `SKILL_000_00` is a gem trait, not one of the skills a loadout equips. The `data.gen.ts` files are the list to pick from.
 
 ## Layout
 
-| Path                    | Holds                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `test/core/`            | The container, the unit store, the hashes, and `SaveSession`: patching, export and the checksum it recomputes |
-| `test/domains/`         | One file per `packages/<domain>` package with a reader or checks worth pinning                                |
-| `test/read/`            | The readers spanning domains, and their checks                                                                |
-| `test/save/`            | The compositions and validation in `packages/save`                                                            |
-| `test/data.test.ts`     | The generated `data.gen.ts` tables on their own, no reader and no save                                        |
-| `test/validate.test.ts` | `validateSave` over a whole save                                                                              |
+| Path                    | Holds                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `test/core/`            | The container, the FlatBuffer encoder, the unit store, the hashes, and `SaveSession`: commits, export and the checksum it recomputes |
+| `test/domains/`         | One file per `packages/<domain>` package with a reader or checks worth pinning                                                       |
+| `test/read/`            | The readers spanning domains, and their checks                                                                                       |
+| `test/save/`            | The compositions and validation in `packages/save`                                                                                   |
+| `test/data.test.ts`     | The generated `data.gen.ts` tables on their own, no reader and no save                                                               |
+| `test/validate.test.ts` | `validateSave` over a whole save                                                                                                     |
 
 The edits in `packages/workflows` are tested in the `test/domains/` file of the domain they act on.
 

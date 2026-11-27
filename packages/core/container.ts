@@ -7,6 +7,8 @@ export const CHECKSUM_COUNT = 10;
 /** Checksum offset u64, checksum byte count u64, u32 always 1. */
 export const FOOTER_SIZE = 0x14;
 export const SLOT_DATA_SIZE_AT = 0x2c;
+/** Bytes, `FUN_140a17880`. */
+export const SLOT_DATA_CAPACITY = 0x157d000;
 
 export interface SaveHeader {
   mainVersion: number;

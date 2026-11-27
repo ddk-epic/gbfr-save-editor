@@ -5,13 +5,13 @@ import {
   checksumIndex,
   slotChecksum,
   CHECKSUM_COUNT,
+  encodeSaveDataBinary,
+  FOOTER_SIZE,
   HEADER_SIZE,
+  SLOT_DATA_SIZE_AT,
   type SaveHeader,
   type Save,
-  ELEMENTS,
-  VALUE_TYPES,
   type SaveUnit,
-  type ValueType,
   UnitStore,
   hashId,
   SAVE_ENTITY,
@@ -63,6 +63,11 @@ export const sampleUnits = () =>
     ],
   });
 
+/** Game layout. */
+const SLOT_DATA_OFFSET = 0x1434;
+/** Bytes. */
+const FIXTURE_ROOM = 0x10000;
+
 /** A save with a valid header and checksums around the given SlotData units. */
 export function fixtureSave({
   slotData = unitStore(),
@@ -90,108 +95,17 @@ export function fixtureSave({
   };
 }
 
-class ByteWriter {
-  private bytes = new Uint8Array(256);
-  private view = new DataView(this.bytes.buffer);
-  length = 0;
-
-  reserve(size: number): number {
-    while (this.length + size > this.bytes.length) {
-      const grown = new Uint8Array(this.bytes.length * 2);
-      grown.set(this.bytes);
-      this.bytes = grown;
-      this.view = new DataView(grown.buffer);
-    }
-    this.length += size;
-    return this.length - size;
-  }
-
-  // Each writer reserves before using the view.
-  u16(value: number) {
-    const at = this.reserve(2);
-    this.view.setUint16(at, value, true);
-  }
-  u32(value: number) {
-    const at = this.reserve(4);
-    this.view.setUint32(at, value, true);
-  }
-  u64(value: bigint) {
-    const at = this.reserve(8);
-    this.view.setBigUint64(at, value, true);
-  }
-  setU32 = (at: number, value: number) => this.view.setUint32(at, value, true);
-  /** A uoffset at `at` pointing forward to `target`. */
-  point = (at: number, target: number) => this.setU32(at, target - at);
-  element(valueType: ValueType, value: unknown) {
-    const { size, write } = ELEMENTS[valueType] as {
-      size: number;
-      write: (view: DataView, at: number, value: unknown) => void;
-    };
-    const at = this.reserve(size);
-    write(this.view, at, value);
-  }
-  bytesWritten = () => this.bytes.slice(0, this.length);
-}
-
-/** A table with u32 fields; absent fields take no slot. Returns the table's position. */
-function writeTable(out: ByteWriter, fields: (number | undefined)[]): number {
-  const present = fields.filter((field) => field !== undefined).length;
-  const vtable = out.length;
-  out.u16(4 + fields.length * 2);
-  out.u16(4 + present * 4);
-  let slot = 4;
-  for (const field of fields) {
-    out.u16(field === undefined ? 0 : slot);
-    if (field !== undefined) slot += 4;
-  }
-  const table = out.length;
-  out.u32(table - vtable);
-  for (const field of fields) if (field !== undefined) out.u32(field);
-  return table;
-}
-
-/** Units as a SaveDataBinary FlatBuffer, not in the game's layout. */
-export function encodeSaveDataBinary(
-  units: readonly SaveUnit[],
-  version?: number,
-): Uint8Array {
-  const out = new ByteWriter();
-  out.u32(0);
-  const byType = VALUE_TYPES.map((valueType) =>
-    units.filter((unit) => unit.valueType === valueType),
-  );
-  // Vector fields hold 0 until their vectors are written.
-  const root = writeTable(out, [
-    version,
-    ...byType.map((group) => (group.length ? 0 : undefined)),
-  ]);
-  out.point(0, root);
-  let field = root + (version === undefined ? 4 : 8);
-  for (const group of byType) {
-    if (!group.length) continue;
-    out.point(field, out.length);
-    field += 4;
-    out.u32(group.length);
-    const slots = out.reserve(group.length * 4);
-    group.forEach((unit, i) => {
-      const table = writeTable(out, [unit.attribute, unit.entity, 0]);
-      out.point(slots + i * 4, table);
-      out.point(table + 12, out.length);
-      out.u32(unit.values.length);
-      for (const value of unit.values) out.element(unit.valueType, value);
-    });
-  }
-  return out.bytesWritten();
-}
-
-/** A save file around the SlotData units; only the checksum SAVE_HASHSEED picks is computed. */
+/** A save file in the game's layout, cut 64 KiB past SlotData; computes only the checksum SAVE_HASHSEED picks. */
 export function fixtureFile(
   entities: Record<number, EntityUnits>,
   systemEntities: Record<number, EntityUnits> = {},
 ): Uint8Array {
   const units = saveUnits(entities);
-  const systemData = encodeSaveDataBinary(saveUnits(systemEntities));
-  const slotData = encodeSaveDataBinary(units, 1);
+  const systemData = encodeSaveDataBinary({
+    version: undefined,
+    units: saveUnits(systemEntities),
+  });
+  const slotData = encodeSaveDataBinary({ version: 1, units });
   const seed = units.find(
     (unit) =>
       unit.attribute === SAVE_HASHSEED.id && unit.entity === SAVE_ENTITY,
@@ -203,26 +117,22 @@ export function fixtureFile(
       checksumIndex(seed),
     );
 
-  const out = new ByteWriter();
-  const slotDataOffset = HEADER_SIZE + systemData.length;
-  const slotDataSize = slotData.length + CHECKSUM_COUNT * 8 + 0x14;
-  out.u32(2);
-  out.u64(0n);
-  out.u32(0);
-  out.u32(2);
-  out.u64(BigInt(HEADER_SIZE));
-  out.u64(BigInt(slotDataOffset));
-  out.u64(BigInt(systemData.length));
-  out.u64(BigInt(slotDataSize));
-  const file = new Uint8Array(slotDataOffset + slotDataSize);
-  file.set(out.bytesWritten());
-  file.set(systemData, HEADER_SIZE);
-  file.set(slotData, slotDataOffset);
+  const slotDataSize = slotData.length + CHECKSUM_COUNT * 8 + FOOTER_SIZE;
+  const file = new Uint8Array(SLOT_DATA_OFFSET + slotDataSize + FIXTURE_ROOM);
   const view = new DataView(file.buffer);
-  const footer = slotDataOffset + slotData.length;
+  view.setUint32(0x00, 2, true);
+  view.setUint32(0x10, 2, true);
+  view.setBigUint64(0x14, BigInt(HEADER_SIZE), true);
+  view.setBigUint64(0x1c, BigInt(SLOT_DATA_OFFSET), true);
+  view.setBigUint64(0x24, BigInt(systemData.length), true);
+  view.setBigUint64(SLOT_DATA_SIZE_AT, BigInt(slotDataSize), true);
+  file.set(systemData, HEADER_SIZE);
+  file.set(slotData, SLOT_DATA_OFFSET);
+  const footer = SLOT_DATA_OFFSET + slotData.length;
   checksums.forEach((sum, i) => view.setBigUint64(footer + i * 8, sum, true));
-  view.setBigUint64(footer + 0x50, BigInt(slotData.length), true);
-  view.setBigUint64(footer + 0x58, BigInt(CHECKSUM_COUNT * 8), true);
-  view.setUint32(footer + 0x60, 1, true);
+  const tail = footer + CHECKSUM_COUNT * 8;
+  view.setBigUint64(tail, BigInt(slotData.length), true);
+  view.setBigUint64(tail + 8, BigInt(CHECKSUM_COUNT * 8), true);
+  view.setUint32(tail + 16, 1, true);
   return file;
 }

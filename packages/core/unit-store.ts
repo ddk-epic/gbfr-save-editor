@@ -37,7 +37,7 @@ export class UnitStore implements Units {
   /** Entities per attribute, ascending, built on first query. */
   private readonly sorted = new Map<UnitAttribute, UnitEntity[]>();
 
-  constructor(units: readonly SaveUnit[]) {
+  constructor(private readonly units: readonly SaveUnit[]) {
     for (const unit of units) {
       let group = this.byAttribute.get(unit.attribute);
       if (!group) {
@@ -61,6 +61,11 @@ export class UnitStore implements Units {
       }
       group.units.set(unit.entity, unit);
     }
+  }
+
+  /** Every unit, in the order given. */
+  all(): readonly SaveUnit[] {
+    return this.units;
   }
 
   /** Attributes present with their value types, ascending. */

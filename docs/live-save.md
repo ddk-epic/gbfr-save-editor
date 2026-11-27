@@ -59,6 +59,21 @@ A game object registers its units when it is built. `FUN_14045d7c0` is one such 
 
 `SaveDataWriteModule` runs a state machine of 22 states, vtables at `exe+0x54E3240` onward, 0x20 apart. State 0 stamps the save time (`FUN_140897200`), then serializes with `FUN_140a14090(context, mask)`: first every dirty unit, removing it from the dirty set, then every unit in the `+0x100` map. Both pass through slot 3. The later states write the files asynchronously.
 
+## Slot data write
+
+The write task `taskEntryWriteSlotData_` (lambda body `FUN_1408a6ce0`) builds each file section with `FUN_140a17880(manager, buffer, section)`, section 2 for SlotData and 1 for SystemData. For SlotData it:
+
+1. Sets unit 1001 (`SAVE_SLOT_VERSION`) to 32.
+2. Packs the records at context `+0x110` with `FUN_140a18c80`, flatc object-API code over a FlatBuffers `FlatBufferBuilder` (initial size 0x400, `force_defaults` off, vtable dedup on), then `Finish` (`FUN_140a1cbc0`) with no file identifier or size prefix.
+3. Fills the ten checksums with LCG values and overwrites index `1003 % 10` with the real xxHash64.
+4. Appends the footer: FlatBuffer size, 0x50, 1.
+
+The pack builds the ten typed vectors in order, `bool` to `float`, and leaves out an empty one. Each unit gets its value vector, then its table, with fields added as values, entity, attribute. A field of 0 and an empty value vector are left out, so a unit at entity 0 has no entity field. The root adds the vectors from `float` back to `bool`, then the version. A record holds `{attribute, entity, std::vector<T> values}`; `FUN_140b51040` fills it from slot 3.
+
+Every typed vector in a played save is sorted by attribute, then entity, and two played saves hold the same set of units. A longer list grows a unit's value vector; no unit table is added.
+
+The file is 0x1600000 bytes. SlotData takes at most 0x157D000, and zeros follow its footer to the end of the file.
+
 ## Unverified
 
 - `+0x0` as the slot data, from the write state that serializes it.

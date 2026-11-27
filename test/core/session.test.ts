@@ -8,14 +8,14 @@ import {
   SAVE_HASHSEED,
 } from "@gbfr/core";
 import { SaveSession } from "@gbfr/core/session";
-import { fixtureFile } from "gbfr-save-editor/testing";
+import { type EntityUnits, fixtureFile } from "gbfr-save-editor/testing";
 import { apply } from "../helpers";
 
 const LEVEL = Attribute.int(2704);
 const LIST = Attribute.uintList(2818);
 const SEED = 23;
-/** Encodes after the edited units. */
-const TAIL = Attribute.float(9999);
+/** Fills the end of the FlatBuffer. */
+const TAIL = Attribute.boolList(9999);
 
 const file = () =>
   fixtureFile({
@@ -24,32 +24,30 @@ const file = () =>
       [LEVEL, 11],
       [LIST, [1, 2, 3]],
     ],
-    1: [[TAIL, Array(64).fill(0)]],
+    1: [[TAIL, Array(256).fill(false)]],
   });
-
-/** A save file with room after the slot data. */
-const roomyFile = (entities: Parameters<typeof fixtureFile>[0]) => {
-  const bytes = fixtureFile(entities);
-  const roomy = new Uint8Array(bytes.length + 4096);
-  roomy.set(bytes);
-  return roomy;
-};
 
 const SHORTS = Attribute.ushortList(2819);
 const LONGS = Attribute.longList(2820);
 const EMPTY = Attribute.intList(2590);
 
-const listFile = () =>
-  roomyFile({
-    0: [[SAVE_HASHSEED, SEED]],
-    30000: [
-      [LEVEL, 11],
-      [LIST, [1, 2, 3]],
-      [SHORTS, [7]],
-      [LONGS, [8n]],
-    ],
-    5: [[EMPTY, []]],
-  });
+const listUnits = (
+  list: number[],
+  empty: number[],
+  shorts: number[],
+  longs: bigint[],
+) => ({
+  0: [[SAVE_HASHSEED, SEED]] as EntityUnits,
+  30000: [
+    [LEVEL, 11],
+    [LIST, list],
+    [SHORTS, shorts],
+    [LONGS, longs],
+  ] as EntityUnits,
+  5: [[EMPTY, empty]] as EntityUnits,
+});
+
+const listFile = () => fixtureFile(listUnits([1, 2, 3], [], [7], [8n]));
 
 describe("SaveSession.commit lists", () => {
   it("grows a list and keeps every other unit", () => {
@@ -72,7 +70,28 @@ describe("SaveSession.commit lists", () => {
     expect(units.of(30000).get(LEVEL)).toBe(11);
   });
 
-  it("moves the checksums past the grown slot data and recomputes them", () => {
+  it("writes the SlotData a save built with the edited values holds", () => {
+    const session = SaveSession.open(listFile());
+    apply(session, (draft) => {
+      draft.of(30000).set(LIST, [4, 5, 6, 7, 8]);
+      draft.of(5).set(EMPTY, [0, 1, 20]);
+    });
+    apply(session, (draft) => draft.of(30000).set(SHORTS, []));
+
+    const exported = session.export();
+    const built = fixtureFile(listUnits([4, 5, 6, 7, 8], [0, 1, 20], [], [8n]));
+    const { slotDataOffset, slotDataSize } = readContainer(built).header;
+    const end = slotDataOffset + slotDataSize;
+    expect(exported.subarray(0, end)).toEqual(built.subarray(0, end));
+    expect(exported.subarray(end).every((b) => b === 0)).toBe(true);
+  });
+
+  it("exports an unedited save unchanged", () => {
+    const bytes = listFile();
+    expect(SaveSession.open(bytes).export()).toEqual(bytes);
+  });
+
+  it("moves the checksums to the end of the grown SlotData and recomputes them", () => {
     const bytes = listFile();
     const session = SaveSession.open(bytes);
     apply(session, (draft) => draft.of(30000).set(LIST, [4, 5, 6, 7, 8]));
@@ -93,24 +112,15 @@ describe("SaveSession.commit lists", () => {
     });
   });
 
-  it("writes in place when the list does not grow", () => {
+  it("zeroes what a shorter SlotData leaves behind", () => {
     const session = SaveSession.open(listFile());
-    const size = session.save.header.slotDataSize;
-    apply(session, (draft) => draft.of(30000).set(LIST, [9, 8]));
-    apply(session, (draft) => draft.of(30000).set(LIST, [7, 6]));
+    apply(session, (draft) => draft.of(30000).set(LIST, []));
+    const exported = session.export();
 
-    expect(session.save.header.slotDataSize).toBe(size);
-    const units = readSave(session.export()).slotData.units;
-    expect(units.of(30000).get(LIST)).toEqual([7, 6]);
-  });
-
-  it("patches a grown list in its new place", () => {
-    const session = SaveSession.open(listFile());
-    apply(session, (draft) => draft.of(30000).set(LIST, [4, 5, 6, 7]));
-    apply(session, (draft) => draft.of(30000).set(LIST, [1, 1, 1, 1]));
-
-    const units = readSave(session.export()).slotData.units;
-    expect(units.of(30000).get(LIST)).toEqual([1, 1, 1, 1]);
+    const { slotDataOffset, slotDataSize } = readContainer(exported).header;
+    expect(
+      exported.subarray(slotDataOffset + slotDataSize).every((b) => b === 0),
+    ).toBe(true);
   });
 });
 
@@ -124,7 +134,7 @@ describe("SaveSession", () => {
     expect(bytes).toEqual(original);
   });
 
-  it("exports the edits in place with the selected checksum recomputed", () => {
+  it("exports the edits with the selected checksum recomputed", () => {
     const bytes = file();
     const session = SaveSession.open(bytes);
     apply(session, (draft) => draft.of(30000).set(LIST, [4, 5, 6]));

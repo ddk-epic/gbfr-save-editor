@@ -21,12 +21,13 @@ The SlotData FlatBuffer is followed by ten u64 xxHash64 checksums, then a u64 ch
 
 The table is `SaveGameFile.HashSectionInfos` in GBFRDataTools.SaveFile.
 
-Only one of the ten is valid. Unit 1003, `SAVE_HASHSEED`, selects it as `value % 10`. The other nine hold stale values from earlier saves, and the game ignores them. A writer recomputes the hash at the selected index and leaves the rest alone. The approach comes from xcier/GBFR-Save-Editor, `gbfr_editor/core/gbfr_save.py`, which updates only that index and warns that updating all ten makes a file look less like a game-written save.
+Only one of the ten is valid. Unit 1003, `SAVE_HASHSEED`, selects it as `value % 10`. The game writes LCG random values to the other nine on every save (`FUN_140a17880`) and ignores them on load. A writer recomputes the hash at the selected index and leaves the rest alone. The approach comes from xcier/GBFR-Save-Editor, `gbfr_editor/core/gbfr_save.py`, which updates only that index and warns that updating all ten makes a file look less like a game-written save.
 
 ## Enforcement
 
 - The game rejects a save whose selected checksum does not match, and offers to restore its backup of the last good save.
 - Recomputing only the selected index is enough for the game to load the save.
+- A save with SlotData encoded again by `encodeSaveDataBinary`, advanced to `unlockDefyInfinity`, loads.
 - Every game save rerolls 1003, so the selected index moves from save to save.
 - SystemData carries the seed again in 803 and 811, so a writer that changes 1003 changes both blobs. A writer that keeps 1003 needs neither.
 - The header lies outside every hashed range.
@@ -35,4 +36,3 @@ Only one of the ten is valid. Unit 1003, `SAVE_HASHSEED`, selects it as `value %
 ## Open
 
 - No load test has changed SystemData 803 or 811 apart from 1003.
-- No load test has used a save re-encoded by the codec instead of patched in place. FlatBuffers encoding is not unique, so re-encoding can change the size of the hashed range.
