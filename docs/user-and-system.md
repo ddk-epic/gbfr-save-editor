@@ -130,7 +130,7 @@ Units that move during story play, with no meaning assigned and no domain of the
 
 - 4103 changes at the end of a story or quest counter quest. The three 4001 rows it names take 8 in 4003 if they held 0, then 10 seconds later, the rows it no longer names going back to 8.
 - 7303 goes 2 to 3 with trophy 22 "Unlock Hard quests", 3 to 4 with trophy 23 "Unlock Very Hard quests", 4 to 5 with trophy 24 "Unlock Extreme quests", 5 to 6 with trophy 25 "Unlock Maniac quests" and 6 to 7 with trophy 542 "Unlock Proud quests". 22 and 23 arrive just after a Rolan note moves, well after their `badge.QuestId` clears; 24 just after `0010A001` clears; 25 with its `QuestId`, `0010A031`, underway; 542 in the record write of its `QuestId`, `00407101`, the first Proud quest.
-- 7313, a `uint`, goes 0 to 1 8 s after the record write of `00407318`, in the poll where 7103 takes `ShopWeaponLimitBreak`. It has no meaning assigned.
+- 7313, a `uint`, goes 0 to 1 8 s after the record write of `00407318`, in the poll where 7103 takes `ShopWeaponLimitBreak`. It is a [feature dialog](tutorials.md#feature-dialogs).
 - 7301 and 7302 are the information dialogs, see [`tutorials.md`](tutorials.md).
 - 4201 at 13 holds `WD_MS170_010_0000`, the `short_story_return.QuestId4` played on the return to town after `00407318`, before `00725110`. 4202 there goes 0 to 1 in the record write of `00407318`. `ShopWeaponLimitBreak` (Limit Break) and `ShopRebuild` (Weapon Transcendence) at Siero's Knickknack Shack check it (`FUN_140441510`); `ShopRebuild` also needs `00408311`, `00408312` or `00408302` cleared (`FUN_140442240`). A load does not set 4202 by itself, so a save that skips the event never opens either shop.
 - The other 4201 hashes match no table text or message key.

@@ -16,6 +16,7 @@ export type DataFile =
   | "summon"
   | "trait"
   | "trophy"
+  | "tutorial"
   | "weapon";
 
 export const OUTPUT: Record<DataFile, string> = {
@@ -34,10 +35,11 @@ export const OUTPUT: Record<DataFile, string> = {
   summon: "packages/summon/data.gen.ts",
   trait: "packages/trait/data.gen.ts",
   trophy: "packages/trophy/data.gen.ts",
+  tutorial: "packages/tutorial/data.gen.ts",
   weapon: "packages/weapon/data.gen.ts",
 };
 
-/** The extractor writes a key it cannot name as its hash in 8 hex digits. */
+/** Key written as its hash in 8 hex digits. */
 export const UNNAMED_KEY = /^[0-9A-F]{8}$/;
 
 /** English names of the game text, for the comments in the generated lists. */

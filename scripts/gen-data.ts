@@ -17,6 +17,7 @@ import { genSummon } from "./gen/summon";
 import { genText } from "./gen/text";
 import { genTrait } from "./gen/trait";
 import { genTrophy } from "./gen/trophy";
+import { genTutorial } from "./gen/tutorial";
 import { genWeapon } from "./gen/weapon";
 
 const [
@@ -41,6 +42,7 @@ genSigil(ctx);
 genSummon(ctx);
 genTrait(ctx);
 genTrophy(ctx);
+genTutorial(ctx);
 genWeapon(ctx);
 
 for (const [file, fileBlocks] of blocks) {

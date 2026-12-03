@@ -45,8 +45,16 @@ const save = () =>
         [INFORMATION_DIALOG_SHOWN, 0],
       ],
       7: [
-        [INFORMATION_DIALOG_KEY, 0xf88c0d9a],
+        [INFORMATION_DIALOG_KEY, 0xddf63b63],
         [INFORMATION_DIALOG_SHOWN, 0],
+      ],
+      8: [
+        [TUTORIAL_MENU_KEY, hashId("TUTORIAL_SMN_EQUIP")],
+        [TUTORIAL_MENU_FLAGS, 0],
+      ],
+      9: [
+        [TUTORIAL_MENU_KEY, hashId("TUTORIAL_WEP_STR")],
+        [TUTORIAL_MENU_FLAGS, 0],
       ],
     }),
   );
@@ -64,6 +72,8 @@ describe("clearHints", () => {
     expect(units.values(TIP_FLAGS, 5)).toEqual([3]);
     expect(units.values(INFORMATION_DIALOG_SHOWN, 6)).toEqual([1]);
     expect(units.values(INFORMATION_DIALOG_SHOWN, 7)).toEqual([0]);
+    expect(units.values(TUTORIAL_MENU_FLAGS, 8)).toEqual([0]);
+    expect(units.values(TUTORIAL_MENU_FLAGS, 9)).toEqual([1]);
   });
 
   it("is offered until every found hint is marked", () => {
