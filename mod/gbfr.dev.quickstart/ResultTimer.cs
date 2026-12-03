@@ -5,7 +5,7 @@ using IReloadedHooks = Reloaded.Hooks.ReloadedII.Interfaces.IReloadedHooks;
 
 namespace gbfr.dev.quickstart;
 
-// Ends the countdown on the score and reward screens. Offsets are from v2.0.6.
+// Ends the countdown on the score and reward screens. Offsets are from v2.1.1.
 public sealed unsafe class ResultTimer
 {
     // in ControllerResultGuide: its TimeSetter

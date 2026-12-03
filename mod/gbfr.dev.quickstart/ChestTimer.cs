@@ -5,7 +5,7 @@ using IReloadedHooks = Reloaded.Hooks.ReloadedII.Interfaces.IReloadedHooks;
 
 namespace gbfr.dev.quickstart;
 
-// Ends the 30 second chest wait after a boss. Offsets are from v2.0.6.
+// Ends the 30 second chest wait after a boss. Offsets are from v2.1.1.
 public sealed unsafe class ChestTimer
 {
     // in ReceptionQuestFlow

@@ -5,19 +5,19 @@ using IReloadedHooks = Reloaded.Hooks.ReloadedII.Interfaces.IReloadedHooks;
 
 namespace gbfr.dev.quickstart;
 
-// Offsets are from v2.0.6.
+// Offsets are from v2.1.1.
 public sealed unsafe class Boosts
 {
     // in BehaviorPlayerBase
-    private const int ComponentPlayer = 0x2300;
+    private const int ComponentPlayer = 0x2360;
 
     // in the hit
     private const int HitDamage = 0xD4;
     private const int HitDamageLimit = 0x2BC;
-    // FUN_1409c3230
+    // FUN_1409deba0
     private const int HitStun = 0xF4;
 
-    // FUN_141fb8a70
+    // FUN_142000530
     private const int MaxDamage = 99_999_999;
 
     // in the player
