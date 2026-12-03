@@ -82,16 +82,16 @@ A run's state sits in 2601-2650. Most of it fills during a run and goes back to 
 | 2602      | `CONFLUX_RUN_INDEX`     | `int`       | 0        | Index of the run, from 0                               |
 | 2607      | `CONFLUX_RUN_SCORE`     | `uint`      | 0        | Score of the current run                               |
 | 2608      | `CONFLUX_RUN_STAGES`    | `uint`      | 0        | Stages cleared in the current run                      |
-| 2610      | `CONFLUX_CYCLE_CLEARED` | `uint[5]`   | 0        | 1 at the run index once that run is cleared            |
-| 2611      | `CONFLUX_CYCLE_SCORE`   | `uint[5]`   | 0        | Score at the run index                                 |
+| 2610      | `CONFLUX_CYCLE_CLEARED` | `uint[6]`   | 0        | 1 at the run index once that run is cleared            |
+| 2611      | `CONFLUX_CYCLE_SCORE`   | `uint[6]`   | 0        | Score at the run index                                 |
 | 2612      | `CONFLUX_RUN_RESONANCE` | `uint[2]`   | 0        | Resonance points earned in the run                     |
 | 2615-2618 | `CONFLUX_RUN_REWARDS`   | `uint`      | 0-127    | Reward slots: item key, count and two more values      |
 | 2619      | `CONFLUX_RUN_AURAS`     | `uint`      | 0-63     | Aura taken, an `endlessmode_lot.Unk1` key per slot     |
 | 2620      | not named               | `bool`      | 0-63     | True where the aura in 2619 was enhanced               |
-| 2639      | `CONFLUX_PACKAGE_TAKEN` | `uint[128]` | 0        | 1 at each `endlessmode_package` row taken              |
-| 2642      | not named               | `uint[128]` | 0        | 1 at `endlessmode_package` rows turned on at run setup |
-| 2649      | `CONFLUX_RETURNED`      | `bool[5]`   | 0        | True at the run index after the run's return to town   |
-| 2650      | `CONFLUX_RETURNED_AT`   | `uint[5]`   | 0        | Unix time in seconds of that return                    |
+| 2639      | `CONFLUX_PACKAGE_TAKEN` | `uint[256]` | 0        | 1 at each `endlessmode_package` row taken              |
+| 2642      | not named               | `uint[256]` | 0        | 1 at `endlessmode_package` rows turned on at run setup |
+| 2649      | `CONFLUX_RETURNED`      | `bool[6]`   | 0        | True at the run index after the run's return to town   |
+| 2650      | `CONFLUX_RETURNED_AT`   | `uint[6]`   | 0        | Unix time in seconds of that return                    |
 
 - 2602 is set before a run starts and goes back to 0 at its end. Each cycle has been played once so far, Cycle 5 at index 4, so the run index and the cycle are not told apart.
 - At a run's end 2607 goes into 2611 at the run's index, and 2610 at that index goes to 1. Whether 2611 keeps the best score or the last one is not settled.

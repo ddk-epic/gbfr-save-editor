@@ -1038,7 +1038,7 @@ export const TIP_KEYS: Readonly<Record<number, string>> = {
   0xfe22112b: "FE22112B",
 };
 
-/** story_note_bgm.Key, 194 keys. */
+/** story_note_bgm.Key, 198 keys. */
 export const MUSIC_KEYS: Readonly<Record<number, string>> = {
   0x004c31d4: "004C31D4",
   0x00e4f350: "00E4F350",
@@ -1094,6 +1094,7 @@ export const MUSIC_KEYS: Readonly<Record<number, string>> = {
   0x38de904f: "NOTE_BGM_048",
   0x38f3d52e: "NOTE_BGM_011",
   0x38fd2e21: "38FD2E21",
+  0x39d7275c: "39D7275C",
   0x3bd15600: "3BD15600",
   0x3bf28656: "3BF28656",
   0x3d616d99: "3D616D99",
@@ -1146,6 +1147,7 @@ export const MUSIC_KEYS: Readonly<Record<number, string>> = {
   0x6cd24ca4: "6CD24CA4",
   0x6dcb2d2e: "6DCB2D2E",
   0x6f5adfa6: "6F5ADFA6",
+  0x70bda994: "70BDA994",
   0x70c77d97: "70C77D97",
   0x734b0b07: "NOTE_BGM_093",
   0x738baf4f: "NOTE_BGM_059",
@@ -1169,6 +1171,7 @@ export const MUSIC_KEYS: Readonly<Record<number, string>> = {
   0x8d1f7a04: "8D1F7A04",
   0x8d36cba4: "NOTE_BGM_042",
   0x9142a90f: "NOTE_BGM_043",
+  0x922684ba: "922684BA",
   0x92c1e139: "92C1E139",
   0x9318fea2: "9318FEA2",
   0x934acda4: "NOTE_BGM_035",
@@ -1189,6 +1192,7 @@ export const MUSIC_KEYS: Readonly<Record<number, string>> = {
   0xa66a3f97: "NOTE_BGM_014",
   0xaa43aeb0: "NOTE_BGM_055",
   0xab6583c6: "AB6583C6",
+  0xace3a0a7: "ACE3A0A7",
   0xacf6e2d5: "NOTE_BGM_012",
   0xaf22bc9d: "AF22BC9D",
   0xaf9b4df0: "AF9B4DF0",

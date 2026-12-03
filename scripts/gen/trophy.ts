@@ -183,10 +183,6 @@ export const WEAPON_UNCAPS_BADGES: readonly (readonly [
 ])[] = [${weaponTierBadges(186)}];`,
   );
 
-  // Trophies: every `badge` row in SortOrder order, the order the journal lists.
-  // No column names the tab. Each tab is a contiguous SortOrder block, base game
-  // first and Endless Ragnarok after, so the tabs are cut at the first SortOrder
-  // of each block. The blocks are in research/save-units.md.
   const TROPHY_TABS = [
     "story",
     "character",
@@ -210,8 +206,8 @@ export const WEAPON_UNCAPS_BADGES: readonly (readonly [
     [1160, "battle"],
     [1207, "gear"],
     [1428, "conflux"],
-    [1534, "summons"],
-    [1568, "other"],
+    [1556, "summons"],
+    [1594, "other"],
   ];
   const DLC_START = 819;
   const badges = db
@@ -238,8 +234,7 @@ export const TROPHY_TABS = ${JSON.stringify(TROPHY_TABS)} as const;
 
 export type TrophyTab = (typeof TROPHY_TABS)[number];
 
-/** \`badge\` rows in SortOrder order: Key, tab, IsEndlessRagnarok, and ReqQuantity, the
- * {0} of the descriptions that have one. ${badges.length} rows. */
+/** \`badge\` rows in SortOrder order: Key, tab, IsEndlessRagnarok and ReqQuantity, ${badges.length} rows. */
 export const TROPHIES: readonly (readonly [
   key: number,
   tab: TrophyTab,

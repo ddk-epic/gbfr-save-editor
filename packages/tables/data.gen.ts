@@ -1762,7 +1762,7 @@ export const SKILL_KEYS: Readonly<Record<number, string>> = {
   0xfff8cf64: "SKILL_312_00",
 };
 
-/** item.Key, 448 keys. */
+/** item.Key, 450 keys. */
 export const ITEM_KEYS: Readonly<Record<number, string>> = {
   0x000eb8f5: "ITEM_31_0090",
   0x01eaa064: "ITEM_16_0001",
@@ -1978,6 +1978,7 @@ export const ITEM_KEYS: Readonly<Record<number, string>> = {
   0x778897f4: "ITEM_70_0003",
   0x77df2f30: "ITEM_31_0082",
   0x786407f5: "ITEM_32_0055",
+  0x78f45ee8: "78F45EE8",
   0x78fe6e2c: "ITEM_80_0000",
   0x7948de7d: "ITEM_10_0002",
   0x7992b6f0: "ITEM_01_0060",
@@ -2065,6 +2066,7 @@ export const ITEM_KEYS: Readonly<Record<number, string>> = {
   0xa23f4f46: "ITEM_27_0010",
   0xa2452b7c: "A2452B7C",
   0xa69d8738: "A69D8738",
+  0xa788c302: "A788C302",
   0xa7c72f41: "ITEM_34_1000",
   0xa84ca7e9: "ITEM_13_0002",
   0xa90975b8: "ITEM_25_1000",

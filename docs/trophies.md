@@ -34,9 +34,9 @@ The journal lists base game and Endless Ragnarok trophies apart, by `badge.IsEnd
 | Character      | 134-353          | 876-1159        |
 | Battle         | 354-513          | 1160-1206       |
 | Gear           | 514-644          | 1207-1427       |
-| Conflux        |                  | 1428-1533       |
-| Summons        |                  | 1534-1567       |
-| Other          | 645-818          | 1568-1615       |
+| Conflux        |                  | 1428-1543       |
+| Summons        |                  | 1556-1589       |
+| Other          | 645-818          | 1594-1641       |
 
 - The game hides an unearned trophy until the one before it in its chain is earned. The save does not store the chains, and no `badge` column names the trophy that unhides another.
 - `badge.NoteCategory`, `BattleFilterId`, `GearFilterId` and `OtherFilterId` are filter groups, not tabs.

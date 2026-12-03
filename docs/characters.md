@@ -13,7 +13,7 @@ Characters occupy 41 entities, `CHARACTER_FIRST` (10000) to 10040, one per `char
 | 1303      | `CHARACTER_XP`                 | `int`       | XP, 8,400,000 at level 100                                   |
 | 1304      | not named                      | `int`       | Always 0                                                     |
 | 1305      | `CHARACTER_FLAGS`              | `uint`      | Flags                                                        |
-| 1307      | not named                      | `int`       |                                                              |
+| 1307      | not named                      | `int[2]`    |                                                              |
 | 1308      | `CHARACTER_LEVEL`              | `int`       | Level                                                        |
 | 1309      | `CHARACTER_BASE_HP`            | `int`       | Base HP, `chara_status.Hp` at the level                      |
 | 1310      | `CHARACTER_BASE_ATTACK`        | `int`       | Base ATK, `chara_status.Attack` at the level                 |

@@ -17,7 +17,7 @@ Addresses are for v2.0.6, `exe+offset` or Ghidra `FUN_14xxxxxxx`. The mod finds 
 | `+0x110`            | Serializer output; its `+0x98` is the record array                                             |
 | `+0x220`            | Spin lock held while serializing                                                               |
 
-A key is `attribute << 32 | entity`, the unit's identity in the save file. The slot data registry holds every unit the file does, 212,290 in a played save. At the title screen the registry is already full but part of its unit objects are not yet readable, and loading a save rebuilds unit objects without changing the count.
+A key is `attribute << 32 | entity`, the unit's identity in the save file. The slot data registry holds every unit the file does, 216,081 in a played save on 2.1.1. At the title screen the registry is already full but part of its unit objects are not yet readable, and loading a save rebuilds unit objects without changing the count.
 
 ## SaveDataUnit
 

@@ -64,9 +64,11 @@ The item menu tab follows `item.SortOrder`. `itemTab` derives it. The ranges and
 | Tab       | SortOrder | Rows | First              | Last                   |
 | --------- | --------- | ---- | ------------------ | ---------------------- |
 | Treasures | 100-922   | 255  | Fortitude Shard    | Supreme Weapon Essence |
-| Key items | 2000-2134 | 62   | Life Link          | Dark Wee Pincer        |
+| Key items | 2000-2201 | 64   | Life Link          | Espada Preciosa        |
 | Neither   | 3000-3073 | 74   | wrightstone items  |                        |
 | Neither   | 99779 on  | 57   | `IsVisible` 0 rows |                        |
+
+The key items at 2200 and 2201 are character outfits: `78F45EE8` The Black Butterfly for `PL1400` and `A788C302` Espada Preciosa for `PL2200`. `dlc` lists each beside its character, in packs 58 and 59.
 
 Every save holds a unit for each of the 74 wrightstone item rows, a new game included, whether or not the player has a stone of that key.
 

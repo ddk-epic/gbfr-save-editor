@@ -44,11 +44,11 @@ SystemData uses attributes 801-841 and has no version field.
 
 ## SlotData versions
 
-| Attribute | Name                   | Type     | Holds                                                     |
-| --------- | ---------------------- | -------- | --------------------------------------------------------- |
-| 1001      | `SAVE_SLOT_VERSION`    | `ushort` | Slot serialization version: 31 on game 2.0.5, 32 on 2.0.6 |
-| 1002      | `SAVE_FEATURE_VERSION` | `ushort` | Feature version, 6 on game 2.0.1                          |
-| 1003      | `SAVE_HASHSEED`        | `uint`   | Random seed generated with the save                       |
+| Attribute | Name                   | Type     | Holds                                                                  |
+| --------- | ---------------------- | -------- | ---------------------------------------------------------------------- |
+| 1001      | `SAVE_SLOT_VERSION`    | `ushort` | Slot serialization version: 31 on game 2.0.5, 32 on 2.0.6, 33 on 2.1.1 |
+| 1002      | `SAVE_FEATURE_VERSION` | `ushort` | Feature version: 6 on game 2.0.1, 8 on 2.1.1                           |
+| 1003      | `SAVE_HASHSEED`        | `uint`   | Random seed generated with the save                                    |
 
 The game rejects a save whose 1001 or 1002 is higher than its own version expects.
 
@@ -74,7 +74,7 @@ User data uses attributes 1101-1151.
 | 1114      | not named                  | `bool`       |                                                                     |
 | 1115      | not named                  | `uint`       | Hash-like                                                           |
 | 1116      | `RESONANCE_POINTS`         | `int`        | Resonance points, spent on the Resonance tree                       |
-| 1151      | not named                  | `uint[58]`   | One entry per value: the low byte is its index, the high byte flags |
+| 1151      | not named                  | `uint[64]`   | One entry per value: the low byte is its index, the high byte flags |
 
 The player name also appears at 4413 and 4506.
 

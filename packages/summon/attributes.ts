@@ -9,15 +9,14 @@ export const SUMMON_BASE_PARAMS = keyTable(
 
 export const SUMMON_FIRST = 0;
 
-/** Summon ids at entity 0. Chosen party wide, so the same four apply to every character. */
+/** Party-wide summon ids at entity 0. */
 export const SUMMONS_EQUIPPED = Attribute.uintList(1451);
 export const SUMMON_POSITIONS = 4;
-/** `summon.Key` per row, at entities 0-299. */
+/** `summon.Key` per row, at entities 0-499. */
 export const SUMMONS_KEY = Attribute.uint(1452);
 /** 1 beside a `SUMMONS_KEY` row once obtained. */
 export const SUMMONS_OBTAINED = Attribute.uint(1453);
 export const SUMMON_LAST_ID = Attribute.uint(1454);
-/** 1 once the save has summons. */
 export const SUMMONS_UNLOCKED = Attribute.uint(1455);
 export const SUMMON_LIST_ENTRIES = 1000;
 

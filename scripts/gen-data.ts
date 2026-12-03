@@ -20,13 +20,12 @@ import { genTrophy } from "./gen/trophy";
 import { genWeapon } from "./gen/weapon";
 
 const [
-  dbPath = "../gbfr-extract/tables.sqlite",
-  textDir = "../gbfr-extract/system/table/text",
+  dbPath = "../gbfr-extract-2.1.1/tables.sqlite",
+  textDir = "../gbfr-extract-2.1.1/system/table/text",
 ] = process.argv.slice(2);
 
 const { ctx, blocks } = createContext(dbPath, textDir);
 
-// Keys open each file; text fills the names the domains comment with.
 genKeys(ctx);
 genText(ctx);
 genCharacter(ctx);

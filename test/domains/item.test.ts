@@ -10,8 +10,8 @@ const allItems = () => new Map(KEYS.map((key) => [key, 1]));
 
 describe("itemTab", () => {
   // Rows with a menu of their own sort into no item tab.
-  it("sorts 62 key items out of the list, the rows at SortOrder 2000-2134", () => {
-    expect(KEYS.filter((key) => itemTab(key) === "keyItems")).toHaveLength(62);
+  it("sorts 64 key items out of the list, the rows at SortOrder 2000-2201", () => {
+    expect(KEYS.filter((key) => itemTab(key) === "keyItems")).toHaveLength(64);
   });
 });
 

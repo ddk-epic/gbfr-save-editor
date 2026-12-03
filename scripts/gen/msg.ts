@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { hashId } from "../../packages/core/xxhash32-custom";
 
 /** Decodes the MessagePack subset the .msg files use. */
 function decodeMsgPack(buf: Buffer): unknown {
@@ -61,7 +62,7 @@ type MsgRow = {
   column_: { id_hash_: string; subid_hash_: string; text_: string };
 };
 
-/** Text id -> text for one language, preferring the row without a subid. */
+/** Text by id and by id hash in 8 hex digits, for one language. */
 export function loadMsg(textDir: string, folder: string): Map<string, string> {
   const dir = `${textDir}/${folder}`;
   const texts = new Map<string, string>();
@@ -74,5 +75,7 @@ export function loadMsg(textDir: string, folder: string): Map<string, string> {
       if (!c.subid_hash_ || !texts.has(c.id_hash_))
         texts.set(c.id_hash_, c.text_);
   }
+  for (const [id, text] of [...texts])
+    texts.set(hashId(id).toString(16).toUpperCase().padStart(8, "0"), text);
   return texts;
 }

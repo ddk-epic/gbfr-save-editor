@@ -203,8 +203,7 @@ export const TROPHY_TABS = ["story","character","battle","gear","conflux","summo
 
 export type TrophyTab = (typeof TROPHY_TABS)[number];
 
-/** `badge` rows in SortOrder order: Key, tab, IsEndlessRagnarok, and ReqQuantity, the
- * {0} of the descriptions that have one. 1615 rows. */
+/** `badge` rows in SortOrder order: Key, tab, IsEndlessRagnarok and ReqQuantity, 1615 rows. */
 export const TROPHIES: readonly (readonly [
   key: number,
   tab: TrophyTab,
@@ -213,7 +212,7 @@ export const TROPHIES: readonly (readonly [
 ])[] = [
   [10, "story", false, 1], // Lift Off
   [0, "story", false, 1], // Sky Voyager
-  [1404, "story", false, 1], // (unnamed)
+  [1404, "story", false, 1], // The Forgotten Sky
   [1, "story", false, 1], // Visitor from Beyond
   [1405, "story", false, 1], // The Western Frontier
   [2, "story", false, 1], // Savior of the Windswept Isle
