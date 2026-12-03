@@ -7,7 +7,12 @@ import {
   TUTORIAL_WINDOW_FLAGS,
   TUTORIAL_WINDOW_KEY,
 } from "./attributes";
-import { HINT_DIALOGS, HINT_MENUS, HINT_WINDOWS } from "./data";
+import {
+  HINT_DIALOGS,
+  HINT_MENUS,
+  HINT_WINDOWS,
+  MASTER_LEVEL_TUTORIAL,
+} from "./data";
 
 /** Marks the tutorial windows, menus and dialogs as shown. */
 export function showHints(draft: Draft) {
@@ -23,4 +28,14 @@ export function showHints(draft: Draft) {
     INFORMATION_DIALOG_SHOWN,
     { shown: true },
   );
+}
+
+export function showMasterLevelTutorial(draft: Draft) {
+  const { windows, menus } = MASTER_LEVEL_TUTORIAL;
+  draft.setWhere(TUTORIAL_WINDOW_KEY, windows, TUTORIAL_WINDOW_FLAGS, {
+    shown: true,
+  });
+  draft.setWhere(TUTORIAL_MENU_KEY, menus, TUTORIAL_MENU_FLAGS, {
+    shown: true,
+  });
 }

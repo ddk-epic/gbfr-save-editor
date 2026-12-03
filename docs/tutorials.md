@@ -39,6 +39,12 @@ Six menu tutorials walk the player through an action over 17 to 34 `tutorial_men
 
 `TUTORIAL_PAD_ASSSGN`, `MultiPurposeId` `FirstControllerTypeSetting`, is taken as the interact and check mapping window by its timing and row, not by its text.
 
+## Master level tutorial
+
+`TUTORIAL_MENU_SKL_BD` is a guided tutorial after story quest `0010B002`. It has the player raise the master level of a character and does not go on without it, so a character at master level 55 locks the game in it. A save past `0010B002` with the menu's bit 0 clear starts it on loading into town.
+
+The game sets bit 0 of 5902 at `TU_SKL_BD` and `TU_SKL_BD_GET_LV`, of 8702 at tips `0x19F49618` and `0x7835496E`, and of 6002 at `TUTORIAL_MENU_SKL_BD` as it ends. `maxMasterLevel` sets the same five. Master levels count in play only with that 6002 bit set and `0010B002` cleared (`FUN_1402dbb10`).
+
 ## Information dialogs
 
 | Attribute | Name                       | Type   | Entities | Holds                              |

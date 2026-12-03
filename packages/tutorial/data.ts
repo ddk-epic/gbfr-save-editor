@@ -146,3 +146,10 @@ export const HINT_TIPS = [
   ),
   ...TIPS_BESIDE_HINTS,
 ];
+
+/** Tips by `story_note_tips.Key`. */
+export const MASTER_LEVEL_TUTORIAL = {
+  windows: ["TU_SKL_BD", "TU_SKL_BD_GET_LV"].map(hashId),
+  menus: [hashId("TUTORIAL_MENU_SKL_BD")],
+  tips: [0x19f49618, 0x7835496e],
+};

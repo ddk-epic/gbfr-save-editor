@@ -32,6 +32,13 @@ import {
   TROPHY_EARNED,
   TROPHY_PROGRESS,
 } from "@gbfr/trophy";
+import { TIP_FLAGS, TIP_KEY } from "@gbfr/journal";
+import {
+  TUTORIAL_MENU_FLAGS,
+  TUTORIAL_MENU_KEY,
+  TUTORIAL_WINDOW_FLAGS,
+  TUTORIAL_WINDOW_KEY,
+} from "@gbfr/tutorial";
 import { SaveSession } from "@gbfr/core/session";
 import { fixtureFile, unitStore } from "gbfr-save-editor/testing";
 
@@ -170,6 +177,14 @@ describe("maxMasterLevel", () => {
           [CHARACTER_MASTER_XP, masterXp],
           [CHARACTER_MASTER_BREAK_MARKS, marks],
         ],
+        1: [
+          [TUTORIAL_WINDOW_KEY, hashId("TU_SKL_BD")],
+          [TUTORIAL_WINDOW_FLAGS, 0],
+          [TUTORIAL_MENU_KEY, hashId("TUTORIAL_MENU_SKL_BD")],
+          [TUTORIAL_MENU_FLAGS, 0],
+          [TIP_KEY, 0x19f49618],
+          [TIP_FLAGS, 2],
+        ],
       }),
     );
 
@@ -194,6 +209,15 @@ describe("maxMasterLevel", () => {
       progress[656],
     ]).toEqual([0n, 50n, 0n, 0n]);
     expect([progress[1053], progress[1054]]).toEqual([50n, 5n]);
+  });
+
+  it("finishes the master level tutorial, which a maxed character cannot", () => {
+    const session = open("PL0200", 0, [0, 0]);
+    apply(session, (draft) => maxMasterLevel(draft, CHARACTER_FIRST));
+    const units = session.save.slotData.units;
+    expect(units.values(TUTORIAL_WINDOW_FLAGS, 1)).toEqual([1]);
+    expect(units.values(TUTORIAL_MENU_FLAGS, 1)).toEqual([1]);
+    expect(units.values(TIP_FLAGS, 1)).toEqual([3]);
   });
 
   it("refuses a character at master level 55 or with no master level", () => {

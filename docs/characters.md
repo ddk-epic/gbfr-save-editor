@@ -96,7 +96,7 @@ Three more master level badges belong to no character: `badge.CharaId` is empty,
 
 - Earning them has not been traced. Earned, 1053 holds 50 and 1054 holds 5, while 650 stays 0, as on the character badges of `ReqQuantity` 1.
 
-`maxMasterLevel` sets 1323 to the level 55 row with no MSP taken, sets both new marks, and earns the character's badges and 846, 1464 and 1465, raising their 5815 entries to the `ReqQuantity`.
+`maxMasterLevel` sets 1323 to the level 55 row with no MSP taken, sets both new marks, and earns the character's badges and 846, 1464 and 1465, raising their 5815 entries to the `ReqQuantity`. It also finishes the [master level tutorial](tutorials.md#master-level-tutorial).
 
 ### Sigil slots
 
