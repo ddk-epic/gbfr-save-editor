@@ -5,9 +5,9 @@ import {
   sigilSecondaries,
   type SigilRoll,
 } from "gbfr-save-editor";
-import { Check } from "lucide-react";
 import { useState } from "react";
 import { useGameText } from "../../i18n/game-text";
+import { ApplyButton, CONTROL, field } from "./form";
 
 const NUMERALS = ["", "I", "II", "III", "IV", "V"];
 
@@ -42,24 +42,12 @@ export function SigilForm({
   };
   const traitName = (skill: string) => gt("trait", skill) ?? skill;
 
-  const field = (label: React.ReactNode, control: React.ReactNode) => (
-    <label className="flex min-w-0 flex-col gap-1 text-[14px]">
-      <span className="text-[13px] tracking-wide text-subtle-foreground uppercase">
-        {label}
-      </span>
-      {control}
-    </label>
-  );
-  const select =
-    "w-full rounded-sm border border-input bg-background px-1.5 py-0.5 text-foreground aria-invalid:border-destructive";
-
-  // One row.
   return (
     <div className="flex items-end gap-x-6">
       {field(
         gt("ui", "level"),
         <select
-          className={select}
+          className={CONTROL}
           value={level}
           aria-invalid={!levelValid}
           onChange={(e) => choose(Number(e.target.value), primary)}
@@ -80,7 +68,7 @@ export function SigilForm({
         {field(
           `${gt("ui", "trait")} 1`,
           <select
-            className={select}
+            className={CONTROL}
             value={primary}
             aria-invalid={!primaries.includes(primary)}
             onChange={(e) => choose(level, e.target.value)}
@@ -103,7 +91,7 @@ export function SigilForm({
         {field(
           `${gt("ui", "trait")} 2`,
           <select
-            className={select}
+            className={CONTROL}
             value={secondary}
             disabled={primary === ""}
             aria-invalid={primary !== "" && !secondaries.includes(secondary)}
@@ -127,15 +115,11 @@ export function SigilForm({
           </select>,
         )}
       </div>
-      <button
+      <ApplyButton
+        label={applyLabel}
         disabled={!valid}
         onClick={() => onApply({ level, primary, secondary })}
-        title={applyLabel}
-        aria-label={applyLabel}
-        className="shrink-0 rounded-sm bg-primary p-1 text-primary-foreground enabled:hover:opacity-90 disabled:opacity-40"
-      >
-        <Check size={16} />
-      </button>
+      />
     </div>
   );
 }

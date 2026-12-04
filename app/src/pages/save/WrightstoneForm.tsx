@@ -8,10 +8,10 @@ import {
   type WrightstonePreset,
   type WrightstoneRoll,
 } from "gbfr-save-editor";
-import { Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useGameText } from "../../i18n/game-text";
+import { ApplyButton, CONTROL, field } from "./form";
 
 const FAMILIES = Object.keys(WRIGHTSTONE_MAINS).map(
   Number,
@@ -45,24 +45,12 @@ export function WrightstoneForm({
   const allowed = wrightstoneSubs(family);
   const valid = subs.every((sub) => allowed.includes(sub));
 
-  const field = (label: React.ReactNode, control: React.ReactNode) => (
-    <label className="flex min-w-0 flex-col gap-1 text-[14px]">
-      <span className="text-[13px] tracking-wide text-subtle-foreground uppercase">
-        {label}
-      </span>
-      {control}
-    </label>
-  );
-  const select =
-    "w-full rounded-sm border border-input bg-background px-1.5 py-0.5 text-foreground aria-invalid:border-destructive";
-
-  // One row; the selects shrink to fit.
   return (
     <div className="flex items-end gap-x-6">
       {field(
         gt("ui", "trait"),
         <select
-          className={select}
+          className={CONTROL}
           value={family}
           onChange={(e) =>
             setFamily(Number(e.target.value) as WrightstoneFamily)
@@ -79,7 +67,7 @@ export function WrightstoneForm({
       {field(
         gt("ui", "level"),
         <select
-          className={select}
+          className={CONTROL}
           value={preset}
           onChange={(e) => setPreset(e.target.value as WrightstonePreset)}
         >
@@ -95,7 +83,7 @@ export function WrightstoneForm({
           `${t(i === 0 ? "columns.sub1" : "columns.sub2", { trait: gt("ui", "trait") })} · ${gt("ui", "traitLevel")} ${levels[i + 1]}`,
           <select
             key={i}
-            className={select}
+            className={CONTROL}
             value={sub}
             aria-invalid={!allowed.includes(sub)}
             onChange={(e) => {
@@ -124,15 +112,11 @@ export function WrightstoneForm({
           </select>,
         ),
       )}
-      <button
+      <ApplyButton
+        label={applyLabel}
         disabled={!valid}
         onClick={() => onApply({ family, preset, subs })}
-        title={applyLabel}
-        aria-label={applyLabel}
-        className="shrink-0 rounded-sm bg-primary p-1 text-primary-foreground enabled:hover:opacity-90 disabled:opacity-40"
-      >
-        <Check size={16} />
-      </button>
+      />
     </div>
   );
 }

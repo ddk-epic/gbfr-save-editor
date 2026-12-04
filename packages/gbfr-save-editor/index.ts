@@ -167,7 +167,7 @@ export {
   characterLevels,
   characterMasterLevels,
 } from "@gbfr/character";
-export { canMaxTreasures } from "@gbfr/item";
+export { canMaxTreasures, treasureCap } from "@gbfr/item";
 export { USER_MAX_MASTERY_POINTS, USER_MAX_RUPIES } from "@gbfr/user";
 export {
   CHAPTER_ZERO_END_KEY,

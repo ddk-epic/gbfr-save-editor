@@ -4,6 +4,7 @@ import {
   addWrightstone,
   editSigil,
   editWrightstone,
+  setTreasureCount,
 } from "gbfr-save-editor/edit";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,15 +24,21 @@ import {
 import { PageTop } from "../../ui/PageTop";
 import { RowPanel } from "../../ui/RowPanel";
 import type { SaveView, Table } from "../../view";
-import { SIGILS_TABLE, WRIGHTSTONES_TABLE } from "../../view/shared";
+import {
+  SIGILS_TABLE,
+  TREASURES_TABLE,
+  WRIGHTSTONES_TABLE,
+} from "../../view/shared";
 import { TableMenu } from "../table-actions";
 import { SigilForm } from "./SigilForm";
+import { TreasureForm } from "./TreasureForm";
 import { WrightstoneForm } from "./WrightstoneForm";
 
-type Editable = typeof WRIGHTSTONES_TABLE | typeof SIGILS_TABLE;
+type Addable = typeof WRIGHTSTONES_TABLE | typeof SIGILS_TABLE;
+type Editable = Addable | typeof TREASURES_TABLE;
 
-/** The row of `table` whose slot is `id`. */
-const rowOf = (view: SaveView, table: Editable, id: number) => {
+/** The row of `table` editing `id`. */
+const rowOf = (view: SaveView, table: Editable, id: number | string) => {
   const row = view.shared
     .find((t) => t.id === table)
     ?.rows.find((r) => r.edit?.id === id);
@@ -39,7 +46,7 @@ const rowOf = (view: SaveView, table: Editable, id: number) => {
 };
 
 /** Runs an add returning the new id, then selects its row. */
-function add(table: Editable, run: (draft: Draft) => number) {
+function add(table: Addable, run: (draft: Draft) => number) {
   let id = 0;
   edit(
     (draft) => {
@@ -49,8 +56,11 @@ function add(table: Editable, run: (draft: Draft) => number) {
   );
 }
 
-const editRow = (table: Editable, id: number, run: (draft: Draft) => void) =>
-  edit(run, (view) => rowOf(view, table, id));
+const editRow = (
+  table: Editable,
+  id: number | string,
+  run: (draft: Draft) => void,
+) => edit(run, (view) => rowOf(view, table, id));
 
 /** A page of shared tables: the save, or the characters landing page. */
 export function SavePage({
@@ -62,14 +72,14 @@ export function SavePage({
   fileName: string;
   title: string;
   tables: Table[];
-  /** Offers the wrightstone and sigil edits. */
+  /** Offers the treasure, wrightstone and sigil edits. */
   editable?: boolean;
 }) {
   const { t } = useTranslation();
   const gt = useGameText();
   const selection = useSelection();
   const ref = useSelectedRef();
-  const [adding, setAdding] = useState<Editable>();
+  const [adding, setAdding] = useState<Addable>();
   // Selecting a row leaves the add form.
   const [prevRef, setPrevRef] = useState(ref);
   if (ref !== prevRef) {
@@ -97,6 +107,18 @@ export function SavePage({
           setAdding(undefined);
           add(SIGILS_TABLE, (draft) => addSigil(draft, roll));
         }}
+      />
+    ) : row && rowEdit?.kind === "treasure" ? (
+      <TreasureForm
+        key={row.id}
+        initial={rowEdit.count}
+        cap={rowEdit.cap}
+        applyLabel={gt("ui", "apply")}
+        onApply={(count) =>
+          editRow(TREASURES_TABLE, rowEdit.id, (draft) =>
+            setTreasureCount(draft, rowEdit.id, count),
+          )
+        }
       />
     ) : row && rowEdit?.kind === "wrightstone" ? (
       <WrightstoneForm

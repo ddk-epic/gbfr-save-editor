@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { apply } from "../helpers";
 import { hashId, SAVE_ENTITY } from "@gbfr/core";
-import { maxTreasures } from "@gbfr/item/edit";
+import { maxTreasures, setTreasureCount } from "@gbfr/item/edit";
 import {
   canMaxTreasures,
   INVENTORY_TABS,
@@ -94,5 +94,50 @@ describe("maxTreasures", () => {
     expect(() => apply(session, (draft) => maxTreasures(draft))).toThrow(
       "already",
     );
+  });
+});
+
+describe("setTreasureCount", () => {
+  const set = (key: string, count: number) => {
+    const session = open();
+    apply(session, (draft) => setTreasureCount(draft, key, count));
+    return session.save.slotData.units;
+  };
+  const row = (units: ReturnType<typeof set>, index: number) =>
+    [ITEM_COUNT, ITEM_FLAGS, ITEM_ACQUIRED].map(
+      (attribute) => units.values(attribute, index + 1)?.[0],
+    );
+
+  it("marks and numbers a treasure never held", () => {
+    const units = set("ITEM_10_0000", 40);
+    expect(row(units, 0)).toEqual([40, 12, 9]);
+    expect(row(units, 1)).toEqual([5, 13, 3]);
+    expect(units.of(SAVE_ENTITY).get(ITEM_ACQUIRED_LAST)).toBe(9);
+    expect(units.values(INVENTORY_TABS, SAVE_ENTITY)).toEqual([5]);
+  });
+
+  it("keeps the number of a raised treasure", () => {
+    const units = set("ITEM_10_0001", 6);
+    expect(row(units, 1)).toEqual([6, 13, 3]);
+    expect(units.of(SAVE_ENTITY).get(ITEM_ACQUIRED_LAST)).toBe(8);
+  });
+
+  it("lowers the count alone", () => {
+    const units = set("ITEM_10_0001", 0);
+    expect(row(units, 1)).toEqual([0, 13, 3]);
+    expect(units.values(INVENTORY_TABS, SAVE_ENTITY)).toEqual([4]);
+  });
+
+  it("takes counts up to the game's cap", () => {
+    expect(row(set("ITEM_21_0000", 99999), 3)[0]).toBe(99999);
+    expect(row(set("ITEM_23_0001", 999), 6)[0]).toBe(999);
+    expect(() => set("ITEM_10_0000", 1000)).toThrow("0 to 999");
+    expect(() => set("ITEM_10_0000", -1)).toThrow("0 to 999");
+    expect(() => set("ITEM_10_0000", 1.5)).toThrow("0 to 999");
+  });
+
+  it("rejects curios and key items", () => {
+    expect(() => set("ITEM_19_0001", 1)).toThrow("no count");
+    expect(() => set("ITEM_70_0004", 1)).toThrow("no count");
   });
 });

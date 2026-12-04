@@ -42,6 +42,7 @@ import {
   canUnlockAllWeaponSeries,
   isChapterCheckpoint,
   storyTargets,
+  treasureCap,
   storyProgress,
   WRIGHTSTONE_MAINS,
   wrightstoneRoll,
@@ -166,7 +167,6 @@ const itemTables = (
     table(
       tab === "treasures" ? TREASURES_TABLE : `items:${tab}`,
       "items",
-      // The wish list takes materials only.
       tab === "treasures"
         ? [
             ["item", 48],
@@ -182,12 +182,18 @@ const itemTables = (
       [...items]
         .filter(([key]) => itemTab(key) === tab)
         .sort(([a], [b]) => itemOrder(a) - itemOrder(b))
-        .map(([key, count]): Cell[] => [
-          keyCell("item", key),
-          count,
-          ...(tab === "treasures" ? [wished.has(key)] : []),
-          unseen.has(key),
-        ]),
+        .map(([key, count]) => {
+          const cells: Cell[] = [
+            keyCell("item", key),
+            count,
+            ...(tab === "treasures" ? [wished.has(key)] : []),
+            unseen.has(key),
+          ];
+          const cap = treasureCap(key);
+          return cap === undefined
+            ? cells
+            : { cells, edit: { kind: "treasure", id: key, count, cap } };
+        }),
       {
         stretch: "item",
         tab: ITEM_TAB_NAMES[tab],
@@ -231,7 +237,6 @@ const trophyTables = (trophies: Trophy[]): Table[] =>
             key: String(t.key),
             values: t.quantity === undefined ? undefined : [t.quantity],
           },
-          // A key the table lacks has no known origin.
           t.dlc ?? unknownCell,
           t.earned,
           t.earned && !t.seen,
@@ -279,7 +284,6 @@ const confluxTables = (conflux: Conflux): Table[] => [
     ],
     conflux.auras.map((a): Cell[] => [
       keyCell("aura", a.key),
-      // A key the table lacks has no known category.
       a.category === undefined
         ? unknownCell
         : keyCell("auraCategory", String(a.category)),
@@ -551,7 +555,6 @@ export function buildShared(
             ? keyCell("sigil", c.reward.key, c.reward.level)
             : keyCell("item", c.reward.key)),
         keyCell("trait", sigilReward(c)?.traits[0]),
-        // The save does not hold the second trait.
         sigilReward(c) &&
           (keyCell("trait", sigilReward(c)?.traits[1]) ?? unknownCell),
         c.reward && "seed" in c.reward ? c.reward.seed : undefined,
@@ -607,7 +610,6 @@ export function buildShared(
           keyCell(text, e.key),
           keyCell("fieldNoteCategory", category),
           e.unlocked,
-          // Only Treasure carries a bit for it.
           e.seen === undefined ? unknownCell : e.unlocked && !e.seen,
         ];
       }),

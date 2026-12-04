@@ -3,13 +3,13 @@ import { hashOfKey, type Save, type Units } from "@gbfr/core";
 import { ITEMS } from "@gbfr/tables";
 import { ITEM_COUNT, ITEM_FLAGS, ITEM_KEY } from "./attributes";
 
-/** item.SortOrder, the inventory's item order; unresolved keys last. */
+/** item.SortOrder; unresolved keys last. */
 export const itemOrder = (key: string) => ITEM_SORT_ORDER[key] ?? Infinity;
 
 /** `item.Key` hash, hex keys included. */
 export const itemHash = (key: string) => hashOfKey(ITEMS, key);
 
-/** Tabs of the item menu. Sigils, weapons, wrightstones, summons and curios have their own menus. */
+/** Tabs of the item menu. */
 export const ITEM_TABS = ["treasures", "keyItems"] as const;
 export type ItemTab = (typeof ITEM_TABS)[number];
 
@@ -22,7 +22,7 @@ export function itemTab(key: string): ItemTab | undefined {
   return undefined;
 }
 
-/** Count by item.Key. Wrightstones are listed apart. */
+/** Count by item.Key. */
 export function readItems(units: Units): Map<string, number> {
   const items = new Map<string, number>();
   for (const entity of units.entitiesWith(ITEM_KEY)) {
@@ -61,13 +61,18 @@ const PLAIN_CARD = "ITEM_23_0000";
 const PLAIN_CARD_COUNT = 99;
 const CHARACTER_CARD_COUNT = 1;
 
-function treasureTarget(key: string): number | undefined {
+/** The most the game holds of a treasure, undefined for curios and other items. */
+export function treasureCap(key: string): number | undefined {
   if (itemTab(key) !== "treasures" || key.startsWith(CURIO_PREFIX))
     return undefined;
-  if (key === KNICKKNACK_VOUCHER) return KNICKKNACK_VOUCHER_CAP;
+  return key === KNICKKNACK_VOUCHER ? KNICKKNACK_VOUCHER_CAP : TREASURE_CAP;
+}
+
+/** The count maxTreasures raises a treasure to. */
+function treasureTarget(key: string): number | undefined {
   if (key === PLAIN_CARD) return PLAIN_CARD_COUNT;
   if (key.startsWith(CARD_PREFIX)) return CHARACTER_CARD_COUNT;
-  return TREASURE_CAP;
+  return treasureCap(key);
 }
 
 export function treasuresBelowTarget(units: Units) {

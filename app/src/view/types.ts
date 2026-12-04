@@ -37,10 +37,11 @@ export type Cell =
   | UnknownCell
   | MessageCell;
 
-/** What a row edits: the slot id and the form's starting roll. */
+/** What a row edits: its id and the form's starting values. */
 export type RowEdit =
   | { kind: "wrightstone"; id: number; roll: Partial<WrightstoneRoll> }
-  | { kind: "sigil"; id: number; roll: SigilRoll };
+  | { kind: "sigil"; id: number; roll: SigilRoll }
+  | { kind: "treasure"; id: string; count: number; cap: number };
 
 export interface Row {
   id: string;
@@ -101,7 +102,7 @@ export interface Table {
   /** The column that also takes the width the others leave. */
   stretch: ColumnId;
   rows: Row[];
-  /** The edit menu's available actions; undefined when the table has no menu. */
+  /** Undefined when the table has no edit menu. */
   actions?: TableAction[];
 }
 
@@ -125,7 +126,6 @@ export interface EquipmentSetView {
 export interface CharacterView {
   /** chara.CharId */
   key: string;
-  /** The character's own entity. */
   entity: number;
   level: Table;
   fateEpisodes: Table;

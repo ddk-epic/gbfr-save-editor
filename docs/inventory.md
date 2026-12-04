@@ -84,6 +84,13 @@ Every save holds a unit for each of the 74 wrightstone item rows, a new game inc
 | `ITEM_19_0001`-`0004` Curio                          | Kept  |
 | Every other treasure                                 | 999   |
 
+### Treasure count
+
+`setTreasureCount` sets one treasure's count, from 0 to 999, or to 99999 for `ITEM_21_0000` Knickknack Voucher. These are the caps of `FUN_1403503a0`, so Crewmate Cards take up to 999 too. Curios are left out: each one is its own entry in 2002.
+
+- A raised count writes the same units as `maxTreasures`.
+- A lowered count writes 1802 only.
+
 ### Fixed counts
 
 - The 57 rows with `IsVisible` 0 have count 0 and flags 0.

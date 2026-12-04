@@ -13,7 +13,7 @@ import {
   ITEM_FLAGS,
   ITEM_KEY,
 } from "./attributes";
-import { treasuresBelowTarget } from "./read";
+import { treasureCap, treasuresBelowTarget } from "./read";
 
 const ITEM_ENTITIES = 500;
 
@@ -31,16 +31,15 @@ export function acquisitions(draft: Draft) {
   };
 }
 
-/** Raises every treasure except curios to its target count. */
-export function maxTreasures(draft: Draft) {
-  const below = treasuresBelowTarget(draft);
-  if (below.length === 0)
-    throw new Error("the treasures are already at their counts");
-
+/** Raises treasures to their counts, marked seen and stamped when never held. */
+function raiseTreasures(
+  draft: Draft,
+  raised: { entity: UnitEntity; count: number }[],
+) {
   const stamps = acquisitions(draft);
-  for (const { entity, target } of below) {
+  for (const { entity, count } of raised) {
     const item = draft.of(entity);
-    item.set(ITEM_COUNT, target);
+    item.set(ITEM_COUNT, count);
     item.set(ITEM_FLAGS, { fieldNote: true, seen: true });
     if (item.get(ITEM_ACQUIRED) === 0) stamps.stamp(entity);
   }
@@ -48,11 +47,35 @@ export function maxTreasures(draft: Draft) {
   draft.of(SAVE_ENTITY).set(INVENTORY_TABS, { first: true });
 }
 
+/** Raises every treasure except curios to its target count. */
+export function maxTreasures(draft: Draft) {
+  const below = treasuresBelowTarget(draft);
+  if (below.length === 0)
+    throw new Error("the treasures are already at their counts");
+  raiseTreasures(
+    draft,
+    below.map(({ entity, target }) => ({ entity, count: target })),
+  );
+}
+
 const itemEntity = (units: Units, key: string) => {
   for (let entity = 0; entity < ITEM_ENTITIES; entity++)
     if (units.of(entity).get(ITEM_KEY) === key) return entity;
   return undefined;
 };
+
+/** Sets one treasure's count, from 0 to its cap. */
+export function setTreasureCount(draft: Draft, key: string, count: number) {
+  const cap = treasureCap(key);
+  if (cap === undefined) throw new Error(`${key} has no count to change`);
+  if (!Number.isInteger(count) || count < 0 || count > cap)
+    throw new Error(`${key} takes a count from 0 to ${cap}, not ${count}`);
+  const entity = itemEntity(draft, key);
+  if (entity === undefined) throw new Error(`no item entry for ${key}`);
+  const item = draft.of(entity);
+  if (count > item.get(ITEM_COUNT)) raiseTreasures(draft, [{ entity, count }]);
+  else item.set(ITEM_COUNT, count);
+}
 
 /** One more of the item, stamped with the next acquisition counter. */
 export function gainItem(draft: Draft, key: string) {
