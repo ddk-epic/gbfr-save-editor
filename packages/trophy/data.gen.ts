@@ -100,6 +100,18 @@ export const LAST_RAISED_LEVEL_BADGES: readonly (readonly [
   quantity: number,
 ])[] = [[1435, 100]];
 
+/** badge.Key and ReqQuantity of BehaviorId 992. */
+export const DARK_PINCERS_RESCUED_BADGES: readonly (readonly [
+  badge: number,
+  quantity: number,
+])[] = [[1342, 1], [1343, 5], [1344, 10], [1345, 20]];
+
+/** badge.Key and ReqQuantity of BehaviorId 1055. */
+export const DARK_PINCERS_FOUND_BADGES: readonly (readonly [
+  badge: number,
+  quantity: number,
+])[] = [[1488, 1], [1487, 10], [1466, 20]];
+
 /** Collection trophy by chara.CharId: BehaviorId, badge.Key and ReqQuantity. */
 export const WEAPON_COLLECTIONS: Readonly<
   Record<

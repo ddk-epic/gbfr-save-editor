@@ -23,6 +23,8 @@ export const WEAPON_UNCAPS = 186;
 export const WEAPONS_HELD_ALL = 998;
 export const CREW_LEVEL_TOTAL = 219;
 export const LAST_RAISED_LEVEL = 1028;
+export const DARK_PINCERS_RESCUED = 992;
+export const DARK_PINCERS_FOUND = 1055;
 export const TROPHIES_EARNED_IN_RANGE = 1018;
 /** `badge.Key` range counted by `TROPHIES_EARNED_IN_RANGE`. */
 export const TROPHY_RANGE_FIRST = 1395;

@@ -189,6 +189,7 @@ A save editor for Granblue Fantasy: Relink. Still work in progress and planned w
 - [x] Max rupies and mastery points
 - [x] Max all treasures
 - [x] Change a single treasure count
+- [x] Collect every dark wee pincer
 - [ ] Max all items of a type
 - [ ] Edit wish list
 

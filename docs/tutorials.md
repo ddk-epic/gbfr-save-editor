@@ -26,7 +26,7 @@ Two lists, a key unit per entity with a flags unit beside it.
 
 | Unit | Name                       | Rows marked                                                               | Left out                                                  |
 | ---- | -------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 5902 | `TUTORIAL_WINDOW_FLAGS`    | 155 of the 199 `tutorial_window` keys                                     | The 43 not seen shown in play, and `TU_SMN_EQUIP`         |
+| 5902 | `TUTORIAL_WINDOW_FLAGS`    | 156 of the 199 `tutorial_window` keys                                     | The 42 not seen shown in play, and `TU_SMN_EQUIP`         |
 | 6002 | `TUTORIAL_MENU_FLAGS`      | 88 of the 96 `tutorial_menu` keys                                         | The 7 not seen finished in play, and `TUTORIAL_SMN_EQUIP` |
 | 7302 | `INFORMATION_DIALOG_SHOWN` | 13 of the 20 `infomation_dialog` keys                                     | The 7 not seen shown in play                              |
 | 8702 | `TIP_FLAGS`                | The tips repeating a marked window, and 31 more that unlock beside a hint | Every other tip                                           |

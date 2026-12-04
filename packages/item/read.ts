@@ -1,7 +1,13 @@
 import { ITEM_SORT_ORDER } from "./data.gen";
 import { hashOfKey, type Save, type Units } from "@gbfr/core";
 import { ITEMS } from "@gbfr/tables";
-import { ITEM_COUNT, ITEM_FLAGS, ITEM_KEY } from "./attributes";
+import {
+  DARK_PINCER_FLAGS,
+  DARK_PINCER_ID,
+  ITEM_COUNT,
+  ITEM_FLAGS,
+  ITEM_KEY,
+} from "./attributes";
 
 /** item.SortOrder; unresolved keys last. */
 export const itemOrder = (key: string) => ITEM_SORT_ORDER[key] ?? Infinity;
@@ -89,3 +95,22 @@ export function treasuresBelowTarget(units: Units) {
 /** True on a save with a treasure below its target count. */
 export const canMaxTreasures = (save: Save) =>
   treasuresBelowTarget(save.slotData.units).length > 0;
+
+/** `item.Key`. */
+export const DARK_PINCER = "9FBA96D1";
+
+const darkPincers = (units: Units) =>
+  units
+    .entitiesWith(DARK_PINCER_ID)
+    .filter((entity) => units.of(entity).get(DARK_PINCER_ID) !== 0);
+
+export const uncollectedDarkPincers = (units: Units) =>
+  darkPincers(units).filter(
+    (entity) => !units.of(entity).get(DARK_PINCER_FLAGS).collected,
+  );
+
+export const collectedDarkPincerCount = (units: Units) =>
+  darkPincers(units).length - uncollectedDarkPincers(units).length;
+
+export const canCollectDarkPincers = (save: Save) =>
+  uncollectedDarkPincers(save.slotData.units).length > 0;

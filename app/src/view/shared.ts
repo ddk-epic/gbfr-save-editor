@@ -36,6 +36,7 @@ import {
   USER_MAX_MASTERY_POINTS,
   USER_MAX_RUPIES,
   canClearHints,
+  canCollectDarkPincers,
   canMaxAllWeaponSeries,
   canMaxTreasures,
   canUnlockAllCharacters,
@@ -162,6 +163,7 @@ const itemTables = (
   wished: Set<string>,
   unseen: Set<string>,
   canMaxItems: boolean,
+  canCollectPincers: boolean,
 ): Table[] =>
   ITEM_TABS.map((tab) =>
     table(
@@ -200,7 +202,7 @@ const itemTables = (
         actions:
           tab === "treasures"
             ? listed([[canMaxItems, { type: "maxTreasures" }]])
-            : undefined,
+            : listed([[canCollectPincers, { type: "collectDarkPincers" }]]),
       },
     ),
   );
@@ -424,7 +426,13 @@ export function buildShared(
         actions: listed([[canClearHints(save), { type: "clearHints" }]]),
       },
     ),
-    ...itemTables(inventory.items, wished, unseen, canMaxTreasures(save)),
+    ...itemTables(
+      inventory.items,
+      wished,
+      unseen,
+      canMaxTreasures(save),
+      canCollectDarkPincers(save),
+    ),
     table(
       SIGILS_TABLE,
       "sigils",

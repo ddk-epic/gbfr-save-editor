@@ -91,6 +91,19 @@ Every save holds a unit for each of the 74 wrightstone item rows, a new game inc
 - A raised count writes the same units as `maxTreasures`.
 - A lowered count writes 1802 only.
 
+### Dark wee pincers
+
+| Attribute | Name                | Type   | Entities | Holds                                      |
+| --------- | ------------------- | ------ | -------- | ------------------------------------------ |
+| 7807      | `DARK_PINCER_ID`    | `uint` | 0-127    | `collectibles_crabnew` id, 0 when unused   |
+| 7808      | `DARK_PINCER_FLAGS` | `uint` | 0-127    | Bit 0 once the pincer in 7807 is collected |
+
+7807 holds the 20 ids of the table in row order, from entity 0. Collecting a pincer (`FUN_14357b670`, `FUN_1404430a0`) sets its 7808 bit 0 and adds 1 to the count of `9FBA96D1` Dark Wee Pincer, which takes 1803 bits 2 and 5 and the next 1805. `TROPHY_PROGRESS` (5815) at 992 and 1055 hold the number collected. The first one also sets bit 0 of 5902 at window `77A64542` and of 8702 at tip `0xFE22112B`.
+
+Siero's shop (`FUN_1436c7a00`) raises an item count below the number of 7808 marks, and takes the trophy counts again from the marks.
+
+`collectDarkPincers` writes the same units for every pincer left and earns the trophies: 1342-1345 from 992, and 1466, 1487 and 1488 from 1055. It leaves 1113, which holds the Steam achievements, to the game. Handing the pincers to the boy is left to play.
+
 ### Fixed counts
 
 - The 57 rows with `IsVisible` 0 have count 0 and flags 0.

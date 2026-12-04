@@ -90,6 +90,7 @@
     "unlockAllWeapons": "Unlock all weapons",
     "maxAllWeapons": "Max all weapons",
     "maxTreasures": "Max treasures",
+    "collectAll": "Collect every {{item}}",
     "addWrightstone": "Add wrightstone",
     "addSigil": "Add sigil",
     "advanceStory": "Advance to {{chapter}}"

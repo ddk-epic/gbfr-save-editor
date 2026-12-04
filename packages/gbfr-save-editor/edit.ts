@@ -4,6 +4,7 @@ export {
   addWrightstone,
   advanceStory,
   clearHints,
+  collectDarkPincers,
   completeFateEpisodes,
   editWrightstone,
   fillSkippedStory,

@@ -15,3 +15,7 @@ export const ITEM_ACQUIRED = Attribute.uint(1804);
 /** The acquisition counter, at entity 0. */
 export const ITEM_ACQUIRED_LAST = Attribute.uint(1805);
 export const INVENTORY_TABS = Attribute.flags(1806, { first: 1 });
+
+/** `collectibles_crabnew` id, 0 when unused. */
+export const DARK_PINCER_ID = Attribute.uint(7807);
+export const DARK_PINCER_FLAGS = Attribute.flags(7808, { collected: 1 });

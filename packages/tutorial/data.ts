@@ -39,7 +39,6 @@ const UNSEEN_WINDOWS = [
   "F04B1B58",
   "TU_CP_BLOCK",
   "0432DD74",
-  "77A64542",
   "5043C8A5",
   "51402A1F",
   "D4E7C63D",
@@ -152,4 +151,10 @@ export const MASTER_LEVEL_TUTORIAL = {
   windows: ["TU_SKL_BD", "TU_SKL_BD_GET_LV"].map(hashId),
   menus: [hashId("TUTORIAL_MENU_SKL_BD")],
   tips: [0x19f49618, 0x7835496e],
+};
+
+/** Shown after the first dark wee pincer. */
+export const DARK_PINCER_TUTORIAL = {
+  windows: [0x77a64542],
+  tips: [0xfe22112b],
 };

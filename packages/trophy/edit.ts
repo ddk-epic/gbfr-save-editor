@@ -4,6 +4,8 @@ import {
   ACCOUNT_MASTER_LEVEL_BADGES,
   CHARACTER_LEVEL_BADGES,
   CREW_LEVEL_BADGES,
+  DARK_PINCERS_FOUND_BADGES,
+  DARK_PINCERS_RESCUED_BADGES,
   LAST_RAISED_LEVEL_BADGES,
   MASTER_LEVEL_BADGE_QUANTITIES,
   MASTER_LEVEL_BADGES,
@@ -15,6 +17,8 @@ import { CHARACTER_MAX_LEVEL, crewLevelTotal } from "@gbfr/character";
 import {
   CHAOS_QUEST_CLEARS,
   CREW_LEVEL_TOTAL,
+  DARK_PINCERS_FOUND,
+  DARK_PINCERS_RESCUED,
   LAST_RAISED_LEVEL,
   PROUD_QUEST_CLEARS,
   QUEST_CLEARS_BEFORE_DIFFICULTY,
@@ -157,4 +161,12 @@ export function countQuestClears(draft: Draft, quests: readonly number[]) {
     progress[QUESTS_CLEARED] = progress[QUESTS_CLEARED]! + 1n;
   }
   at.set(TROPHY_PROGRESS, progress);
+}
+
+/** Sets the dark wee pincer counts and earns the trophies they reach. */
+export function darkPincerTrophies(draft: Draft, collected: number) {
+  const ledger = trophyLedger(draft);
+  ledger.setTiers(DARK_PINCERS_RESCUED, collected, DARK_PINCERS_RESCUED_BADGES);
+  ledger.setTiers(DARK_PINCERS_FOUND, collected, DARK_PINCERS_FOUND_BADGES);
+  writeLedger(draft, ledger);
 }

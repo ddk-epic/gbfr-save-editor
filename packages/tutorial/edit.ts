@@ -8,6 +8,7 @@ import {
   TUTORIAL_WINDOW_KEY,
 } from "./attributes";
 import {
+  DARK_PINCER_TUTORIAL,
   HINT_DIALOGS,
   HINT_MENUS,
   HINT_WINDOWS,
@@ -39,3 +40,11 @@ export function showMasterLevelTutorial(draft: Draft) {
     shown: true,
   });
 }
+
+export const showDarkPincerTutorial = (draft: Draft) =>
+  draft.setWhere(
+    TUTORIAL_WINDOW_KEY,
+    DARK_PINCER_TUTORIAL.windows,
+    TUTORIAL_WINDOW_FLAGS,
+    { shown: true },
+  );

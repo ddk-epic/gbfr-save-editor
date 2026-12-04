@@ -66,6 +66,7 @@ export type TableAction =
   | { type: "advanceStory"; target: StoryTarget }
   | { type: "clearHints" }
   | { type: "maxTreasures" }
+  | { type: "collectDarkPincers" }
   | { type: "unlockAllWeapons" }
   | { type: "maxAllWeapons" }
   | { type: "addSigil" }

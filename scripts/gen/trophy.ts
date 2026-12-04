@@ -101,7 +101,19 @@ export const CREW_LEVEL_BADGES: readonly (readonly [
 export const LAST_RAISED_LEVEL_BADGES: readonly (readonly [
   badge: number,
   quantity: number,
-])[] = [${tierBadges(1028)}];`,
+])[] = [${tierBadges(1028)}];
+
+/** badge.Key and ReqQuantity of BehaviorId 992. */
+export const DARK_PINCERS_RESCUED_BADGES: readonly (readonly [
+  badge: number,
+  quantity: number,
+])[] = [${tierBadges(992)}];
+
+/** badge.Key and ReqQuantity of BehaviorId 1055. */
+export const DARK_PINCERS_FOUND_BADGES: readonly (readonly [
+  badge: number,
+  quantity: number,
+])[] = [${tierBadges(1055)}];`,
   );
   console.log(`CHARACTER_LEVEL_BADGES: ${levelBadges.length} characters`);
 

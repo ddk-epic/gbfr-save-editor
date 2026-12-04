@@ -1,7 +1,12 @@
-import { CHAPTER_ZERO_END_KEY, storyDifficulty } from "gbfr-save-editor";
+import {
+  CHAPTER_ZERO_END_KEY,
+  DARK_PINCER,
+  storyDifficulty,
+} from "gbfr-save-editor";
 import {
   advanceStory,
   clearHints,
+  collectDarkPincers,
   completeFateEpisodes,
   fillSkippedStory,
   maxAllWeaponSeries,
@@ -77,6 +82,10 @@ const WIRING: Wiring = {
   maxTreasures: (_, { t }) => ({
     label: t("edit.maxTreasures"),
     run: () => edit(maxTreasures),
+  }),
+  collectDarkPincers: (_, { t, gt }) => ({
+    label: t("edit.collectAll", { item: gt("item", DARK_PINCER) }),
+    run: () => edit(collectDarkPincers),
   }),
   unlockAllWeapons: (_, { t }) => ({
     label: t("edit.unlockAllWeapons"),

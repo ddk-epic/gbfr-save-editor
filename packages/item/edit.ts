@@ -6,6 +6,7 @@ import {
 } from "@gbfr/core";
 import type { Draft } from "@gbfr/core/draft";
 import {
+  DARK_PINCER_FLAGS,
   INVENTORY_TABS,
   ITEM_ACQUIRED,
   ITEM_ACQUIRED_LAST,
@@ -13,7 +14,12 @@ import {
   ITEM_FLAGS,
   ITEM_KEY,
 } from "./attributes";
-import { treasureCap, treasuresBelowTarget } from "./read";
+import {
+  DARK_PINCER,
+  treasureCap,
+  treasuresBelowTarget,
+  uncollectedDarkPincers,
+} from "./read";
 
 const ITEM_ENTITIES = 500;
 
@@ -120,4 +126,18 @@ export function rewardItem(
     ...(keyItem ? { keyItem: true } : {}),
   });
   stamps.stamp(item);
+}
+
+export function gainDarkPincers(draft: Draft) {
+  const left = uncollectedDarkPincers(draft);
+  if (left.length === 0)
+    throw new Error("the dark wee pincers are already collected");
+  const item = itemEntity(draft, DARK_PINCER);
+  if (item === undefined) throw new Error(`no item entry for ${DARK_PINCER}`);
+  const stamps = acquisitions(draft);
+  for (const entity of left) {
+    draft.of(entity).set(DARK_PINCER_FLAGS, { collected: true });
+    rewardItem(draft, stamps, item, true);
+  }
+  stamps.done();
 }
